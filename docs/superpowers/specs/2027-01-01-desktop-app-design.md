@@ -1,6 +1,6 @@
 # Desktop app: design
 
-Status: direction approved by Lars on 2027-01-01 (desktop app, set up on first start). Builds on `2027-01-01-polyglot-talk-design.md`.
+Status: direction approved on 2027-01-01, postponed the same day. The web version with a basic setup screen (`2027-01-01-setup-screen-design.md`) comes first. Builds on `2027-01-01-polyglot-talk-design.md`.
 
 ## Why
 The app must be easy to set up for someone who has never heard of Ollama: install, click "Set up", wait for the download, practise. After that it works offline.
