@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MODEL } from '../src/ollama.ts';
 import { loadProgress, saveProgress } from '../src/progress.ts';
 
-const fresh = { language: 'en', model: DEFAULT_MODEL, done: [] };
+const fresh = { language: 'en', mode: 'free', done: [] };
 
 describe('progress', () => {
   it('remembers what was saved', () => {
     let saved: string | null = null;
     const storage = { getItem: () => saved, setItem: (_key: string, value: string) => void (saved = value) };
     expect(loadProgress(storage)).toEqual(fresh);
-    saveProgress({ language: 'pl', model: 'd1', done: ['pl-cafe'] }, storage);
-    expect(loadProgress(storage)).toEqual({ language: 'pl', model: 'd1', done: ['pl-cafe'] });
+    saveProgress({ language: 'pl', mode: 'fixed', done: ['pl-cafe'] }, storage);
+    expect(loadProgress(storage)).toEqual({ language: 'pl', mode: 'fixed', done: ['pl-cafe'] });
   });
 
-  it.each(['{broken', 'null', '[]', '{"language":"fr","model":"gone","done":"x"}'])('starts fresh from %j', (text) => {
+  it('still reads what was saved when the app had a choice of models', () => {
+    const old = '{"language":"nl","model":"d1","done":["nl-wat-zie-je"]}';
+    expect(loadProgress({ getItem: () => old })).toEqual({ language: 'nl', mode: 'free', done: ['nl-wat-zie-je'] });
+  });
+
+  it.each(['{broken', 'null', '[]', '{"language":"fr","mode":"gone","done":"x"}'])('starts fresh from %j', (text) => {
     expect(loadProgress({ getItem: () => text })).toEqual(fresh);
   });
 

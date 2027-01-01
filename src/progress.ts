@@ -1,14 +1,14 @@
-// What the app remembers between visits: the chosen language, the model and the
-// finished conversations. A broken or blocked storage never stops the app.
+// What the app remembers between visits: the chosen language, the kind of
+// conversation and the finished conversations. A broken or blocked storage
+// never stops the app.
 
-import { DEFAULT_MODEL, MODELS } from './ollama.ts';
 import type { Language } from './types.ts';
 
 const KEY = 'polyglot-talk';
 
 export interface Progress {
   language: Language;
-  model: string;
+  mode: 'free' | 'fixed'; // what the learner wants; without the writer it is always fixed
   done: string[]; // conversation ids
 }
 
@@ -25,11 +25,11 @@ export function loadProgress(storage?: Pick<Storage, 'getItem'>): Progress {
     // Nothing usable saved: start fresh.
   }
 
-  const { language, model, done } = saved;
+  const { language, mode, done } = saved;
 
   return {
     language: language === 'en' || language === 'nl' || language === 'pl' ? language : 'en',
-    model: MODELS.find((m) => m.name === model)?.name ?? DEFAULT_MODEL,
+    mode: mode === 'fixed' ? 'fixed' : 'free',
     done: Array.isArray(done) ? done.filter((id): id is string => typeof id === 'string') : [],
   };
 }

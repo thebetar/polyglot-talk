@@ -8,7 +8,7 @@ const reply = (status: number, body: unknown) =>
   (async () => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })) as typeof fetch;
 
 async function failure(fake: typeof fetch, timeoutMs?: number): Promise<OllamaError> {
-  const error = await ask('d1', request, { fetch: fake, timeoutMs }).catch((e: unknown) => e);
+  const error = await ask(request, { fetch: fake, timeoutMs }).catch((e: unknown) => e);
   expect(error).toBeInstanceOf(OllamaError);
   return error as OllamaError;
 }
@@ -27,21 +27,20 @@ describe('ask', () => {
       return new Response(JSON.stringify({ answers: { a: { type: 'noul', noul: 0.9 } } }));
     }) as typeof fetch;
 
-    expect(await ask('d1', request, { fetch: fake })).toEqual({ a: { type: 'noul', noul: 0.9 } });
+    expect(await ask(request, { fetch: fake })).toEqual({ a: { type: 'noul', noul: 0.9 } });
     setBaseUrl('http://127.0.0.1:12000/');
-    await ask('d1', request, { fetch: fake });
+    await ask(request, { fetch: fake });
 
     expect(getBaseUrl()).toBe('http://127.0.0.1:12000');
     expect(calls.map((c) => c.url)).toEqual(['http://127.0.0.1:11434/v1/systemone', 'http://127.0.0.1:12000/v1/systemone']);
-    expect(calls[0].body).toMatchObject({ model: 'd1', ...request });
+    expect(calls[0].body).toMatchObject({ model: 'nemotron-3.5-decision:8b', ...request });
     expect(calls[0].body.keep_alive).toBeTruthy();
   });
 
   // The bodies are what Ollama 0.40.24 really answers.
   it.each([
-    [404, { error: "model 'd1' not found" }, 'model-missing', /ollama pull d1/],
+    [404, { error: "model 'nemotron-3.5-decision:8b' not found" }, 'model-missing', /ollama pull nemotron/],
     [404, '404 page not found', 'too-old', /Update Ollama/],
-    [400, { error: 'model "d1" is not a llama.cpp decision model' }, 'not-a-decision-model', /another model/],
     [500, { error: 'llama-server process has terminated: exit status 1' }, 'too-old', /Update Ollama/],
     [500, { error: 'out of memory' }, 'failed', /Try again/],
     [200, 'not json', 'failed', /Update Ollama/],
@@ -66,7 +65,7 @@ describe('ask', () => {
 
   it('does not report a stopped request as an Ollama problem', async () => {
     const controller = new AbortController();
-    const pending = ask('d1', request, { fetch: hanging, signal: controller.signal });
+    const pending = ask(request, { fetch: hanging, signal: controller.signal });
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   });

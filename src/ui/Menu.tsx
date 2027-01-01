@@ -1,6 +1,6 @@
 import { For, onMount, Show } from 'solid-js';
 import { conversationsIn } from '../conversations.ts';
-import { MODELS } from '../ollama.ts';
+import { WRITER } from '../ollama.ts';
 import type { Progress } from '../progress.ts';
 import type { Conversation, Language } from '../types.ts';
 
@@ -12,12 +12,16 @@ const LANGUAGES: [Language, string][] = [
 
 interface Props {
   progress: Progress;
+  hasWriter: boolean;
   onChange: (part: Partial<Progress>) => void;
   onOpen: (conversation: Conversation) => void;
+  onSetup: () => void;
   focusOn?: string; // the conversation the learner just left
 }
 
 export function Menu(props: Props) {
+  const mode = () => (props.hasWriter ? props.progress.mode : 'fixed');
+
   onMount(() => {
     if (props.focusOn) {
       document.getElementById(props.focusOn)?.focus();
@@ -39,6 +43,35 @@ export function Menu(props: Props) {
         </For>
       </div>
 
+      <div class="modes">
+        <div role="group" aria-label="Kind of conversation">
+          <button
+            type="button"
+            aria-pressed={mode() === 'free'}
+            aria-disabled={!props.hasWriter}
+            onClick={() => props.hasWriter && props.onChange({ mode: 'free' })}
+          >
+            Free conversation
+          </button>
+          <button type="button" aria-pressed={mode() === 'fixed'} onClick={() => props.onChange({ mode: 'fixed' })}>
+            Fixed lines
+          </button>
+        </div>
+        <Show
+          when={props.hasWriter}
+          fallback={
+            <p>
+              A free conversation needs a second model ({WRITER.size}).
+              <button type="button" class="quiet" onClick={() => props.onSetup()}>
+                Set it up
+              </button>
+            </p>
+          }
+        >
+          <p>{mode() === 'free' ? 'The other person reacts to what you say.' : 'The other person says the same checked lines every time.'}</p>
+        </Show>
+      </div>
+
       <ul class="conversations">
         <For each={conversationsIn(props.progress.language)}>
           {(conversation) => (
@@ -56,19 +89,6 @@ export function Menu(props: Props) {
           )}
         </For>
       </ul>
-
-      <label class="model">
-        Decision model
-        <select onChange={(event) => props.onChange({ model: event.currentTarget.value })}>
-          <For each={MODELS}>
-            {(model) => (
-              <option value={model.name} selected={model.name === props.progress.model}>
-                {model.name} ({model.note})
-              </option>
-            )}
-          </For>
-        </select>
-      </label>
     </main>
   );
 }

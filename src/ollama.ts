@@ -3,15 +3,17 @@
 
 export const DEFAULT_BASE_URL = 'http://127.0.0.1:11434';
 
-// The models the learner can choose from. The first one is the default.
-export const MODELS = [
-  { name: 'nemotron-3.5-decision:8b', note: 'most careful' },
-  { name: 'd1', note: 'fastest' },
-] as const;
-export const DEFAULT_MODEL: string = MODELS[0].name;
+// The two models. The judge decides if a reply works and if a conversation is
+// done; the app cannot do without it. The writer writes the next line of a free
+// conversation; without it there are the fixed lines.
+export const JUDGE = { name: 'nemotron-3.5-decision:8b', size: '8.9 GB' } as const;
+export const WRITER = { name: 'gemma4:e4b', size: '9.6 GB' } as const;
+
+export const MIN_VERSION = '0.40.4'; // the first Ollama with decision models
 
 const KEEP_ALIVE = '10m'; // how long Ollama keeps the model in memory
 const TIMEOUT_MS = 180_000; // the first request also loads the model
+const LOOK_TIMEOUT_MS = 5_000; // questions that Ollama answers without a model
 
 let baseUrl = DEFAULT_BASE_URL;
 
@@ -44,8 +46,9 @@ export type OllamaErrorKind =
   | 'not-running' // nothing answers at the base URL
   | 'model-missing' // the model is not downloaded
   | 'too-old' // no decision endpoint, or this Ollama cannot load the model
-  | 'not-a-decision-model'
   | 'timeout'
+  | 'download-failed' // can go on later where it stopped
+  | 'bad-line' // the writer wrote something we cannot show
   | 'failed'; // anything else
 
 export class OllamaError extends Error {
@@ -69,10 +72,6 @@ function httpError(status: number, message: string, model: string): OllamaError 
     return new OllamaError('too-old', 'This version of Ollama cannot run decision models.', 'Update Ollama and try again.');
   }
 
-  if (status === 400 && message.includes('decision model')) {
-    return new OllamaError('not-a-decision-model', `"${model}" is not a decision model.`, 'Choose another model in the menu.');
-  }
-
   if (status === 500 && /llama-server process has terminated|unsupported/.test(message)) {
     return new OllamaError('too-old', `Ollama could not load "${model}": ${message}`, 'Your Ollama may be too old for this model. Update Ollama and try again.');
   }
@@ -86,54 +85,185 @@ export interface AskOptions {
   timeoutMs?: number;
 }
 
-// Asks the decision model. Throws an OllamaError, or the abort reason when
-// `signal` stopped the request.
-export async function ask(model: string, request: DecisionRequest, options: AskOptions = {}): Promise<Record<string, Answer>> {
-  const timeout = AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS);
-  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+// Sends one request and turns "nobody answers" into an OllamaError. Throws the
+// abort reason when `options.signal` stopped it.
+async function send<T>(path: string, body: object | null, signal: AbortSignal, options: AskOptions, read: (response: Response) => Promise<T>): Promise<T> {
   const url = baseUrl;
-  let status: number;
-  let text: string;
 
   try {
-    const response = await (options.fetch ?? fetch)(`${url}/v1/systemone`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, keep_alive: KEEP_ALIVE, ...request }),
+    const response = await (options.fetch ?? fetch)(`${url}${path}`, {
+      ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
       signal,
     });
-    status = response.status;
-    text = await response.text();
+    return await read(response);
   } catch (error) {
     options.signal?.throwIfAborted();
 
-    if (timeout.aborted) {
-      throw new OllamaError('timeout', 'Ollama took too long to answer.', 'Try again. If it keeps failing, restart Ollama or choose a smaller model.');
+    if (error instanceof OllamaError) {
+      throw error;
+    }
+
+    if (signal.aborted) {
+      throw new OllamaError('timeout', 'Ollama took too long to answer.', 'Try again. If it keeps failing, restart Ollama.');
     }
 
     throw new OllamaError('not-running', `Could not reach Ollama at ${url}.`, 'Start it with "ollama serve" or open the Ollama app, then try again.');
   }
+}
 
-  let body: { answers?: Record<string, Answer>; error?: unknown } | null = null;
+async function sendJson<T>(path: string, body: object | null, model: string, timeoutMs: number, options: AskOptions): Promise<T> {
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? timeoutMs);
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+  const { status, text } = await send(path, body, signal, options, async (response) => ({ status: response.status, text: await response.text() }));
+  let answer: unknown = null;
 
   try {
-    body = JSON.parse(text);
+    answer = JSON.parse(text);
   } catch {
     // Not JSON: an error page, handled below.
   }
 
   if (status !== 200) {
-    throw httpError(status, typeof body?.error === 'string' ? body.error : text.slice(0, 200).trim(), model);
+    const error = (answer as { error?: unknown } | null)?.error;
+    throw httpError(status, typeof error === 'string' ? error : text.slice(0, 200).trim(), model);
   }
 
-  if (!body?.answers) {
+  if (typeof answer !== 'object' || answer === null) {
     throw new OllamaError('failed', 'Ollama gave an answer this app does not understand.', 'Update Ollama and try again.');
   }
 
-  return body.answers;
+  return answer as T;
 }
 
-// Sends one tiny request, so the model is in memory before the first reply.
-export async function warmUp(model: string, options?: AskOptions): Promise<void> {
-  await ask(model, { state: 'Hello', questions: { ready: { type: 'noul', instructions: 'Is this a greeting?' } } }, options);
+// Asks the judge. Throws an OllamaError, or the abort reason when `signal`
+// stopped the request.
+export async function ask(request: DecisionRequest, options: AskOptions = {}): Promise<Record<string, Answer>> {
+  const body = { model: JUDGE.name, keep_alive: KEEP_ALIVE, ...request };
+  const { answers } = await sendJson<{ answers?: Record<string, Answer> }>('/v1/systemone', body, JUDGE.name, TIMEOUT_MS, options);
+
+  if (!answers) {
+    throw new OllamaError('failed', 'Ollama gave an answer this app does not understand.', 'Update Ollama and try again.');
+  }
+
+  return answers;
+}
+
+export interface Message {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+// Asks the writer. It runs on the processor (num_gpu 0), so that the judge can
+// stay on a small graphics card.
+export async function chat(messages: Message[], options: AskOptions & { maxTokens?: number } = {}): Promise<string> {
+  const body = {
+    model: WRITER.name,
+    keep_alive: KEEP_ALIVE,
+    stream: false,
+    think: false,
+    messages,
+    options: { temperature: 0.3, num_predict: options.maxTokens ?? 80, num_ctx: 4096, num_gpu: 0 },
+  };
+  const { message } = await sendJson<{ message?: { content?: string } }>('/api/chat', body, WRITER.name, TIMEOUT_MS, options);
+  return message?.content ?? '';
+}
+
+// Sends one tiny request, so the judge is in memory before the first reply.
+export async function warmUp(options?: AskOptions): Promise<void> {
+  await ask({ state: 'Hello', questions: { ready: { type: 'noul', instructions: 'Is this a greeting?' } } }, options);
+}
+
+export async function getVersion(options: AskOptions = {}): Promise<string> {
+  const { version } = await sendJson<{ version?: unknown }>('/api/version', null, '', LOOK_TIMEOUT_MS, options);
+  return String(version ?? '');
+}
+
+// A version we cannot read, or 0.0.0 (built from source), gets the benefit of
+// the doubt: a real request still says so when it is too old.
+export function isNewEnough(version: string): boolean {
+  const found = version.match(/^v?(\d+)\.(\d+)\.(\d+)/)?.slice(1).map(Number);
+
+  if (!found || found.every((n) => n === 0)) {
+    return true;
+  }
+
+  const needed = MIN_VERSION.split('.').map(Number);
+  const i = needed.findIndex((n, k) => n !== found[k]);
+  return i === -1 || found[i] > needed[i];
+}
+
+// Which of the two models are on this computer.
+export async function installedModels(options: AskOptions = {}): Promise<string[]> {
+  const { models } = await sendJson<{ models?: { name: string }[] }>('/api/tags', null, '', LOOK_TIMEOUT_MS, options);
+  const names = new Set((models ?? []).map((m) => m.name));
+  return [JUDGE.name, WRITER.name].filter((name) => names.has(name) || names.has(`${name}:latest`));
+}
+
+// Downloads a model. Ollama keeps what it has, so a stopped download goes on
+// where it was. Progress is in bytes, over all the parts seen so far.
+export async function pull(model: string, onProgress: (completed: number, total: number) => void, options: AskOptions = {}): Promise<void> {
+  const fix = 'Check your internet connection and free disk space, then continue the download.';
+  const parts = new Map<string, { completed: number; total: number }>();
+  let started = false;
+  let finished = false;
+
+  const readLine = (line: string) => {
+    if (!line.trim()) {
+      return;
+    }
+
+    const { status, error, digest, completed = 0, total } = JSON.parse(line) as { status?: string; error?: string; digest?: string; completed?: number; total?: number };
+
+    if (error) {
+      throw /newer version of Ollama/i.test(error)
+        ? new OllamaError('too-old', `Your Ollama is too old for "${model}".`, 'Update Ollama and try again.')
+        : new OllamaError('download-failed', `The download stopped: ${error}`, fix);
+    }
+
+    finished ||= status === 'success';
+
+    if (digest && total) {
+      parts.set(digest, { completed, total });
+      const all = [...parts.values()];
+      onProgress(all.reduce((sum, p) => sum + p.completed, 0), all.reduce((sum, p) => sum + p.total, 0));
+    }
+  };
+
+  // No time limit: a download can take hours. `options.signal` stops it.
+  const signal = options.signal ?? new AbortController().signal;
+
+  try {
+    await send('/api/pull', { model }, signal, options, async (response) => {
+      if (response.status !== 200 || !response.body) {
+        const text = await response.text();
+        throw new OllamaError('download-failed', `Ollama could not start the download (HTTP ${response.status}): ${text.slice(0, 200).trim()}`, fix);
+      }
+
+      started = true;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let rest = '';
+
+      for (;;) {
+        const { value, done } = await reader.read();
+        const lines = (rest + decoder.decode(value, { stream: !done })).split('\n');
+        rest = done ? '' : lines.pop()!;
+        lines.forEach(readLine);
+
+        if (done) {
+          return;
+        }
+      }
+    });
+  } catch (error) {
+    if (started && error instanceof OllamaError && error.kind === 'not-running') {
+      throw new OllamaError('download-failed', 'The download was cut off.', fix);
+    }
+
+    throw error;
+  }
+
+  if (!finished) {
+    throw new OllamaError('download-failed', 'The download stopped before it was complete.', fix);
+  }
 }

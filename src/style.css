@@ -183,24 +183,118 @@ button.small {
   font-weight: 600;
 }
 
-.model {
+.modes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
   color: var(--soft);
   font-size: 0.9375rem;
 }
 
-.model select {
-  min-height: 2.5rem;
-  max-width: 100%;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--surface);
+.modes [role='group'] {
+  display: flex;
+}
+
+.modes [role='group'] button {
   color: var(--text);
+}
+
+.modes [role='group'] button:first-child {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.modes [role='group'] button:last-child {
+  margin-left: -1px;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.modes [role='group'] button[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Setup */
+
+.setup {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.setup h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.setup h1:focus {
+  outline: none;
+}
+
+.setup .back {
+  margin: 0 0 0.5rem -0.5rem;
+}
+
+.steps {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.steps h2 {
+  font-size: 1.0625rem;
+}
+
+.steps p,
+.steps ul,
+.steps button {
+  margin-top: 0.5rem;
+}
+
+.steps ul {
+  padding-left: 1.25rem;
+}
+
+.steps a {
+  color: var(--accent);
+}
+
+.step-state {
+  margin-left: 0.25rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.step-state.done {
+  color: var(--good);
+}
+
+.step-state.needed {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.steps .about {
+  margin-top: 0.25rem;
+  color: var(--soft);
+}
+
+.download {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.download progress {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  margin-top: 0.25rem;
+  accent-color: var(--accent);
 }
 
 /* Dialogue */
@@ -279,6 +373,11 @@ button.small {
   overflow-wrap: anywhere;
 }
 
+.bubble.writing {
+  border-style: dashed;
+  color: var(--soft);
+}
+
 .mine .bubble {
   border-color: transparent;
   background: var(--accent-soft);
@@ -321,6 +420,12 @@ button.small {
   border: 1px solid var(--line);
   border-radius: 0.5rem;
   background: var(--surface);
+}
+
+.summary .note {
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
 }
 
 .summary h2 {

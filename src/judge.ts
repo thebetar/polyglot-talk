@@ -1,9 +1,9 @@
-// Decides whether a reply is good enough to go on. The request and the verdict
-// are pure functions; `npm run eval` measures them against a real model.
+// Decides whether a reply is good enough to go on, and whether a conversation is
+// done. The requests and the decisions are pure functions; `npm run eval` measures them against a real model.
 
 import { ask, OllamaError } from './ollama.ts';
 import type { Answer, AskOptions, DecisionRequest } from './ollama.ts';
-import type { Language } from './types.ts';
+import type { Language, Said } from './types.ts';
 
 // The model's own names for the languages, and how we write them.
 const LANGUAGES: Record<Language, { choice: string; name: string }> = {
@@ -18,6 +18,7 @@ export const THRESHOLDS = {
   name: 0.5, // from this probability the reply is only a name, and a name is fine in every language
   form: 0.6, // at least this score (0 to 2) to be understandable
   correct: 1.5, // below this score the reply counts as "with mistakes"
+  done: 0.5, // at least this probability that the learner did something, or wants to stop
 };
 
 export interface JudgeInput {
@@ -134,7 +135,7 @@ export function readScores(answers: Record<string, Answer>): Scores {
   const { fits, lang, name, form } = answers;
 
   if (fits?.type !== 'noul' || lang?.type !== 'choice' || name?.type !== 'noul' || form?.type !== 'score') {
-    throw new OllamaError('failed', 'The model did not answer every question.', 'Try again, or choose another model in the menu.');
+    throw new OllamaError('failed', 'The model did not answer every question.', 'Try again.');
   }
 
   return { fits: fits.noul, lang: lang.choice, name: name.noul, form: form.score };
@@ -159,13 +160,52 @@ export function decide(scores: Scores, language: Language): Verdict {
   return { result: scores.form < THRESHOLDS.correct ? 'mistakes' : 'good' };
 }
 
-export async function judge(model: string, input: JudgeInput, options?: AskOptions): Promise<{ verdict: Verdict; scores?: Scores }> {
+export async function judge(input: JudgeInput, options?: AskOptions): Promise<{ verdict: Verdict; scores?: Scores }> {
   const quick = quickCheck(input.say, input.reply);
 
   if (quick) {
     return { verdict: quick };
   }
 
-  const scores = readScores(await ask(model, buildRequest(input), options));
+  const scores = readScores(await ask(buildRequest(input), options));
   return { verdict: decide(scores, input.language), scores };
+}
+
+export interface TalkProgress {
+  achieved: string[]; // of the items that were still open
+  leaving: boolean; // the learner said goodbye or wants to stop
+}
+
+// One question per open item of "Done when", and one about leaving.
+export function buildProgressRequest(scene: string, history: Said[], open: string[]): DecisionRequest {
+  const conversation = history.map(({ who, text }) => `${who === 'they' ? 'They' : 'Learner'}: ${text}`).join('\n');
+
+  return {
+    state: { scene, conversation },
+    questions: {
+      leaving: {
+        type: 'noul',
+        instructions: 'Did the learner say goodbye or say that they want to stop or leave, in their last line of `conversation`?',
+      },
+      ...Object.fromEntries(open.map((item, i) => [`item${i}`, { type: 'noul' as const, instructions: `Look at \`conversation\`. Has the learner ${item}?` }])),
+    },
+  };
+}
+
+// Separate from judge(): the learner sees the verdict sooner, and it judges
+// slightly better without the whole conversation.
+export async function checkProgress(scene: string, history: Said[], open: string[], options?: AskOptions): Promise<TalkProgress> {
+  const answers = await ask(buildProgressRequest(scene, history, open), options);
+
+  const yes = (key: string) => {
+    const answer = answers[key];
+
+    if (answer?.type !== 'noul') {
+      throw new OllamaError('failed', 'The model did not answer every question.', 'Try again.');
+    }
+
+    return answer.noul >= THRESHOLDS.done;
+  };
+
+  return { achieved: open.filter((_item, i) => yes(`item${i}`)), leaving: yes('leaving') };
 }

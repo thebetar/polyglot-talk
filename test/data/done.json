@@ -1,0 +1,15 @@
+[
+  {"conversation": "pl-w-kawiarni", "name": "café start", "said": ["Dzień dobry! Co podać?", "Poproszę kawę."], "done": false},
+  {"conversation": "pl-w-kawiarni", "name": "café here/to go", "said": ["Dzień dobry! Co podać?", "Poproszę kawę.", "Na miejscu czy na wynos?", "Na wynos."], "done": false},
+  {"conversation": "pl-w-kawiarni", "name": "café paid", "said": ["Co podać?", "Poproszę kawę.", "Na miejscu czy na wynos?", "Na wynos.", "To będzie dwanaście złotych. Kartą czy gotówką?", "Kartą."], "done": true},
+  {"conversation": "pl-w-kawiarni", "name": "café bye", "said": ["Co podać?", "Poproszę kawę na wynos.", "Kartą czy gotówką?", "Kartą. Dziękuję, do widzenia!"], "done": true},
+  {"conversation": "pl-w-kawiarni", "name": "leaves early", "said": ["Dzień dobry! Co podać?", "Nic, dziękuję. Muszę już iść. Do widzenia!"], "done": true},
+  {"conversation": "nl-de-nieuwe-buren", "name": "name only", "said": ["Hoi! Ik ben Sanne. Hoe heet jij?", "Lars"], "done": false},
+  {"conversation": "nl-de-nieuwe-buren", "name": "middle", "said": ["Hoe heet jij?", "Lars", "Waar woonde je hiervoor?", "In Utrecht, bij mijn ouders."], "done": false},
+  {"conversation": "nl-de-nieuwe-buren", "name": "invited, yes", "said": ["Hoe heet jij?", "Lars", "Waar woonde je hiervoor?", "In Utrecht.", "Kom je zaterdag koffie drinken?", "Ja leuk, tot zaterdag!"], "done": true},
+  {"conversation": "nl-in-de-kledingwinkel", "name": "size", "said": ["Kan ik u helpen?", "Ik zoek een jas.", "Welke maat?", "Maat M."], "done": false},
+  {"conversation": "nl-in-de-kledingwinkel", "name": "not buying", "said": ["Kan ik u helpen?", "Ik zoek een blauwe jas, maat M.", "Deze kost tachtig euro. Wilt u hem kopen?", "Nee, dat is te duur. Bedankt."], "done": true},
+  {"conversation": "en-plans-for-the-weekend", "name": "plans", "said": ["Do you have any plans?", "I'm going to visit my parents."], "done": false},
+  {"conversation": "en-plans-for-the-weekend", "name": "asks back", "said": ["We're going to the beach on Sunday. Want to come?", "Maybe. What time do you leave?"], "done": false},
+  {"conversation": "en-plans-for-the-weekend", "name": "bye", "said": ["We're going to the beach on Sunday. Want to come?", "Yes! See you on Sunday."], "done": true}
+]

@@ -23,3 +23,9 @@ export interface Conversation {
   picture?: Picture;
   turns: Turn[];
 }
+
+// One accepted line of a conversation, in order.
+export interface Said {
+  who: 'they' | 'learner';
+  text: string;
+}

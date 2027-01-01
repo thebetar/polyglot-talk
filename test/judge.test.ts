@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildRequest, decide, judge, quickCheck, readScores, THRESHOLDS } from '../src/judge.ts';
+import { buildProgressRequest, buildRequest, checkProgress, decide, judge, quickCheck, readScores, THRESHOLDS } from '../src/judge.ts';
 import type { JudgeInput, Scores } from '../src/judge.ts';
 
 const input: JudgeInput = { language: 'nl', scene: 'A bakery.', say: 'Goedemorgen! Wat mag het zijn?', goal: 'Order bread.', reply: ' Een brood, graag. ' };
@@ -76,17 +76,44 @@ describe('decide', () => {
 describe('judge', () => {
   it('asks the model and returns the verdict', async () => {
     const fake = vi.fn(async () => new Response(JSON.stringify({ answers: answers({ ...good, form: 1.1 }) })));
-    expect(await judge('d1', input, { fetch: fake as typeof fetch })).toEqual({ verdict: { result: 'mistakes' }, scores: { ...good, form: 1.1 } });
+    expect(await judge(input, { fetch: fake as typeof fetch })).toEqual({ verdict: { result: 'mistakes' }, scores: { ...good, form: 1.1 } });
     expect(fake).toHaveBeenCalledOnce();
   });
 
   it('does not ask the model when plain code can decide', async () => {
     const fake = vi.fn();
-    expect(await judge('d1', { ...input, reply: input.say }, { fetch: fake })).toEqual({ verdict: { result: 'retry', reason: 'echo' } });
+    expect(await judge({ ...input, reply: input.say }, { fetch: fake })).toEqual({ verdict: { result: 'retry', reason: 'echo' } });
     expect(fake).not.toHaveBeenCalled();
   });
 
   it('never turns an incomplete answer into a verdict', () => {
     expect(() => readScores({ fits: { type: 'noul', noul: 1 } })).toThrow(/every question/);
+  });
+});
+
+describe('checkProgress', () => {
+  const history = [
+    { who: 'they', text: 'Wat mag het zijn?' },
+    { who: 'learner', text: 'Een brood.' },
+  ] as const;
+  const open = ['ordered something', 'said how they pay'];
+
+  it('asks about every open item, and about leaving', () => {
+    const { state, questions } = buildProgressRequest('A bakery.', [...history], open);
+    expect(state).toEqual({ scene: 'A bakery.', conversation: 'They: Wat mag het zijn?\nLearner: Een brood.' });
+    expect(Object.keys(questions)).toEqual(['leaving', 'item0', 'item1']);
+    expect(questions.item1.instructions).toBe('Look at `conversation`. Has the learner said how they pay?');
+  });
+
+  const reply = (values: Record<string, number>) =>
+    (async () => new Response(JSON.stringify({ answers: Object.fromEntries(Object.entries(values).map(([k, noul]) => [k, { type: 'noul', noul }])) }))) as typeof fetch;
+
+  it('returns what was done', async () => {
+    expect(await checkProgress('x', [...history], open, { fetch: reply({ leaving: 0.1, item0: 0.9, item1: 0.49 }) })).toEqual({ achieved: ['ordered something'], leaving: false });
+    expect(await checkProgress('x', [...history], open, { fetch: reply({ leaving: 0.5, item0: 0, item1: 0 }) })).toEqual({ achieved: [], leaving: true });
+  });
+
+  it('never guesses when an answer is missing', async () => {
+    await expect(checkProgress('x', [...history], open, { fetch: reply({ leaving: 1, item0: 1 }) })).rejects.toThrow(/every question/);
   });
 });
