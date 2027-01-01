@@ -25,7 +25,6 @@ export interface JudgeInput {
   language: Language;
   scene: string;
   say: string;
-  goal?: string;
   picture?: string; // the written description
   reply: string;
 }
@@ -69,10 +68,6 @@ export function buildRequest(input: JudgeInput): DecisionRequest {
 
   state.they_said = input.say;
 
-  if (input.goal) {
-    state.goal = input.goal;
-  }
-
   state.learner_reply = input.reply.trim();
 
   return {
@@ -91,7 +86,7 @@ export function buildRequest(input: JudgeInput): DecisionRequest {
             type: 'noul',
             instructions: 'Does `learner_reply` make sense as a reply to `they_said` in this conversation?',
             criteria: {
-              true: 'It responds to what was said, even if it is short or has small mistakes',
+              true: 'It responds to what was said, even if it is short or has small mistakes. A question that a person in this scene could ask is also fine',
               false: 'It is about something else, or is not understandable',
             },
           },
@@ -185,7 +180,11 @@ export function buildProgressRequest(scene: string, history: Said[], open: strin
     questions: {
       leaving: {
         type: 'noul',
-        instructions: 'Did the learner say goodbye or say that they want to stop or leave, in their last line of `conversation`?',
+        instructions: 'Did the learner say goodbye to the other person in their last line of `conversation`?',
+        criteria: {
+          true: 'A goodbye, such as "bye" or "see you", or saying that they must go now',
+          false: 'Anything else, also when they talk about going home or leaving as a plan',
+        },
       },
       ...Object.fromEntries(open.map((item, i) => [`item${i}`, { type: 'noul' as const, instructions: `Look at \`conversation\`. Has the learner ${item}?` }])),
     },

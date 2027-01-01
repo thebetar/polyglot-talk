@@ -4,44 +4,9 @@
   "title": "Na targu",
   "description": "Buy fruit and vegetables",
   "scene": "A market in Poland. The seller of fruit and vegetables talks to the learner, who is a customer.",
-  "turns": [
-    {
-      "say": "Dzień dobry! Mamy świeże owoce i warzywa. Co podać?",
-      "translation": "Good morning! We have fresh fruit and vegetables. What can I get you?",
-      "goal": "Ask for fruit or vegetables.",
-      "example": "Dzień dobry! Poproszę kilogram jabłek.",
-      "wrong": "Pociąg odjeżdża o dziewiątej."
-    },
-    {
-      "say": "Proszę bardzo. Truskawki są dziś bardzo słodkie. Może trochę?",
-      "translation": "Here you are. The strawberries are very sweet today. Maybe some?",
-      "goal": "Ask for strawberries, or say no.",
-      "example": "Tak, poproszę pół kilo."
-    },
-    {
-      "say": "Rozumiem. A co dziś będzie na obiad?",
-      "translation": "I see. And what is for dinner today?",
-      "goal": "Say what they will cook or eat today.",
-      "example": "Dziś gotuję zupę pomidorową.",
-      "wrong": "Byłem wczoraj u fryzjera."
-    },
-    {
-      "say": "Do obiadu polecam świeży koperek. Dodać pęczek?",
-      "translation": "I recommend fresh dill with your dinner. Shall I add a bunch?",
-      "goal": "Say whether they want dill.",
-      "example": "Nie, dziękuję. Mam koperek w domu."
-    },
-    {
-      "say": "Dobrze. Razem osiemnaście złotych. Czy potrzebna jest siatka?",
-      "translation": "All right. Eighteen zlotys in total. Is a bag needed?",
-      "goal": "Say whether they need a bag.",
-      "example": "Nie, dziękuję. Mam swoją torbę."
-    },
-    {
-      "say": "Dziękuję i zapraszam ponownie!",
-      "translation": "Thank you and please come again!",
-      "goal": "Thank the seller or say goodbye.",
-      "example": "Dziękuję, do widzenia!"
-    }
-  ]
+  "opening": {
+    "say": "Dzień dobry! Mamy świeże owoce i warzywa. Co podać?",
+    "translation": "Good morning! We have fresh fruit and vegetables. What can I get you?",
+    "example": "Dzień dobry! Poproszę kilogram jabłek."
+  }
 }

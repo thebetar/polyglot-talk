@@ -9,38 +9,8 @@
     "alt": "Drawing of a woman, standing",
     "description": "A young woman, standing outside. She has long red hair. She wears a blue hat, a green coat, dark blue trousers and brown boots. She is holding a yellow umbrella. She is smiling and looks happy."
   },
-  "turns": [
-    {
-      "say": "Look at the woman in the picture. What does she look like?",
-      "goal": "Describe the woman.",
-      "example": "She has long red hair and she is smiling.",
-      "wrong": "She has short black hair."
-    },
-    {
-      "say": "Okay. What is she wearing?",
-      "goal": "Name clothes she is wearing.",
-      "example": "She's wearing a green coat and a blue hat."
-    },
-    {
-      "say": "I see. And what is she holding in her hand?",
-      "goal": "Say what she is holding.",
-      "example": "She is holding a yellow umbrella.",
-      "wrong": "She is holding a big dog."
-    },
-    {
-      "say": "What colour are her boots?",
-      "goal": "Say the colour of her boots.",
-      "example": "Her boots are brown."
-    },
-    {
-      "say": "How do you think she feels?",
-      "goal": "Say how she feels.",
-      "example": "I think she's happy, because she's smiling."
-    },
-    {
-      "say": "Do you know anyone who looks like her?",
-      "goal": "Say whether they know someone who looks like her.",
-      "example": "Yes, my sister has red hair too."
-    }
-  ]
+  "opening": {
+    "say": "Look at the woman in the picture. What does she look like?",
+    "example": "She has long red hair and she is smiling."
+  }
 }

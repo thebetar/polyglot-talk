@@ -4,38 +4,8 @@
   "title": "Hotel check-in",
   "description": "Arrive at a hotel and get your room",
   "scene": "The front desk of a hotel in the evening. The receptionist talks to the learner, who is a guest.",
-  "turns": [
-    {
-      "say": "Good evening, welcome to the Park Hotel. Do you have a reservation?",
-      "goal": "Say whether they have a reservation.",
-      "example": "Yes, I have a reservation for two nights.",
-      "wrong": "No, I prefer swimming."
-    },
-    {
-      "say": "Okay, let me have a look. What is your name, please?",
-      "goal": "Give their name.",
-      "example": "My name is Anna Smith."
-    },
-    {
-      "say": "Thank you. We have a room for you. Would you like one big bed or two small beds?",
-      "goal": "Say which beds they would like.",
-      "example": "One big bed, please."
-    },
-    {
-      "say": "No problem. Breakfast is from seven to ten. What time would you like to have breakfast?",
-      "goal": "Give a time for breakfast, or say they do not want breakfast.",
-      "example": "At eight o'clock, please.",
-      "wrong": "It is made of wood."
-    },
-    {
-      "say": "Fine. Your room is on the third floor. Do you need help with your bags?",
-      "goal": "Say whether they need help with their bags.",
-      "example": "No, thank you. I only have one small bag."
-    },
-    {
-      "say": "All right. Here is your key. Enjoy your stay!",
-      "goal": "Thank the receptionist or say good night.",
-      "example": "Thank you very much. Good night!"
-    }
-  ]
+  "opening": {
+    "say": "Good evening, welcome to the Park Hotel. Do you have a reservation?",
+    "example": "Yes, I have a reservation for two nights."
+  }
 }

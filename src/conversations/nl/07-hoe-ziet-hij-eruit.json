@@ -9,44 +9,9 @@
     "alt": "Drawing of a man, standing",
     "description": "A man of about 35 years old, standing. He has short black hair, a black beard and glasses. He wears an orange sweater, blue trousers and white shoes. He is holding a cup of hot coffee in his hand."
   },
-  "turns": [
-    {
-      "say": "Kijk eens naar de man op het plaatje. Hoe ziet hij eruit?",
-      "translation": "Look at the man in the picture. What does he look like?",
-      "goal": "Describe the man.",
-      "example": "Hij heeft kort zwart haar en een baard.",
-      "wrong": "Hij heeft lang blond haar."
-    },
-    {
-      "say": "Oké. Wat heeft hij aan?",
-      "translation": "Okay. What is he wearing?",
-      "goal": "Name clothes he is wearing.",
-      "example": "Hij draagt een oranje trui en een blauwe broek."
-    },
-    {
-      "say": "Goed. Draagt hij een bril?",
-      "translation": "Good. Does he wear glasses?",
-      "goal": "Say whether he wears glasses.",
-      "example": "Ja, hij draagt een bril."
-    },
-    {
-      "say": "En wat heeft hij in zijn hand?",
-      "translation": "And what does he have in his hand?",
-      "goal": "Say what he is holding.",
-      "example": "Hij heeft een kopje koffie in zijn hand.",
-      "wrong": "Hij heeft een groot boek in zijn hand."
-    },
-    {
-      "say": "Hoe oud is hij, denk je?",
-      "translation": "How old is he, do you think?",
-      "goal": "Guess his age.",
-      "example": "Ik denk dat hij ongeveer vijfendertig is."
-    },
-    {
-      "say": "Wat voor werk doet hij, denk je?",
-      "translation": "What kind of work does he do, do you think?",
-      "goal": "Guess what work he does.",
-      "example": "Misschien werkt hij op een kantoor."
-    }
-  ]
+  "opening": {
+    "say": "Kijk eens naar de man op het plaatje. Hoe ziet hij eruit?",
+    "translation": "Look at the man in the picture. What does he look like?",
+    "example": "Hij heeft kort zwart haar en een baard."
+  }
 }

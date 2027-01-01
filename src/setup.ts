@@ -33,13 +33,11 @@ export async function inspect(options?: AskOptions): Promise<Found> {
   }
 }
 
-// The judge is enough to start. The writer is optional.
-export const isReady = (found: Pick<SetupState, keyof Found>): boolean => found.ollama === 'ready' && found.newEnough && found.installed.includes(JUDGE.name);
-
-export const hasWriter = (found: Pick<Found, 'installed'>): boolean => found.installed.includes(WRITER.name);
+export const isReady = (found: Pick<SetupState, keyof Found>): boolean =>
+  found.ollama === 'ready' && found.newEnough && [JUDGE, WRITER].every(({ name }) => found.installed.includes(name));
 
 interface Options {
-  onReady: () => void; // the judge is installed and in memory
+  onReady: () => void; // both models are installed, and the judge is in memory
   onChange?: (state: SetupState) => void;
   fetch?: typeof fetch;
 }

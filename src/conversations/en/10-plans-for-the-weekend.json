@@ -4,38 +4,8 @@
   "title": "Plans for the weekend",
   "description": "Talk about your weekend with a colleague",
   "scene": "Two colleagues talk on Friday afternoon.",
-  "turns": [
-    {
-      "say": "It's almost the weekend! Do you have any plans?",
-      "goal": "Say what they are going to do, or that they have no plans.",
-      "example": "Yes, I'm going to visit my parents."
-    },
-    {
-      "say": "Ah, okay. I'm going to clean my house on Saturday. What do you usually do on Saturday morning?",
-      "goal": "Say what they usually do on Saturday morning.",
-      "example": "I usually sleep late and then do the shopping.",
-      "wrong": "It is a green bicycle."
-    },
-    {
-      "say": "I see. On Sunday I'm going to the beach with some friends. Would you like to come?",
-      "goal": "Accept or refuse the invitation.",
-      "example": "I'd love to! What time are you leaving?"
-    },
-    {
-      "say": "We're leaving at ten o'clock. But maybe it will rain. What do you like to do when it rains?",
-      "goal": "Say what they like to do when it rains.",
-      "example": "I like to stay at home and watch a film.",
-      "wrong": "My shoes are size forty."
-    },
-    {
-      "say": "Okay. And what would you like to eat this weekend?",
-      "goal": "Say what they would like to eat.",
-      "example": "I want to make pizza on Saturday evening."
-    },
-    {
-      "say": "All right! Well, have a great weekend!",
-      "goal": "Wish them a good weekend too, or say goodbye.",
-      "example": "Thanks, you too! See you on Monday."
-    }
-  ]
+  "opening": {
+    "say": "It's almost the weekend! Do you have any plans?",
+    "example": "Yes, I'm going to visit my parents."
+  }
 }

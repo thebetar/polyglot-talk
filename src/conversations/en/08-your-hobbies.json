@@ -4,38 +4,8 @@
   "title": "Your hobbies",
   "description": "Talk about what you do in your free time",
   "scene": "Two people who are getting to know each other talk about their hobbies.",
-  "turns": [
-    {
-      "say": "So, what do you like to do in your free time?",
-      "goal": "Name something they like to do.",
-      "example": "I like playing the guitar.",
-      "wrong": "The bakery opens at seven."
-    },
-    {
-      "say": "Oh, okay! When did you start doing that?",
-      "goal": "Say when or how they started.",
-      "example": "I started five years ago."
-    },
-    {
-      "say": "I see. How often do you do it?",
-      "goal": "Say how often they do it.",
-      "example": "About twice a week.",
-      "wrong": "It is next to the supermarket."
-    },
-    {
-      "say": "All right. And do you like sports?",
-      "goal": "Say whether they like sports.",
-      "example": "Yes, I sometimes go swimming."
-    },
-    {
-      "say": "Okay. I like watching films. What film or book do you really like?",
-      "goal": "Name a film or book they like, or say they do not have one.",
-      "example": "I really like the film Titanic."
-    },
-    {
-      "say": "Interesting! Is there a new hobby you would like to try?",
-      "goal": "Name a hobby they would like to try, or say no.",
-      "example": "Yes, I'd like to learn to paint."
-    }
-  ]
+  "opening": {
+    "say": "So, what do you like to do in your free time?",
+    "example": "I like playing the guitar."
+  }
 }

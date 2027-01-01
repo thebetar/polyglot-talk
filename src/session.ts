@@ -1,20 +1,21 @@
 // One run through a conversation, without any screen code. Every change makes a
 // new state object, so the screen only redraws what changed.
 //
-// Fixed lines: the next line comes from the conversation's file.
-// Free: after a good reply the judge looks what is still open, and the writer
-// writes the next line, or a last one when everything is done.
+// The first line comes from the conversation's file. After a good reply the judge
+// looks what is still open, and the writer writes the next line, or a last one
+// when everything is done.
 
 import type { TalkProgress, Verdict } from './judge.ts';
-import type { Conversation, Said, Turn } from './types.ts';
+import type { Opening, Said } from './types.ts';
 
 export type { Said } from './types.ts';
 
-export const MAX_REPLIES = 20; // a free conversation never goes on forever
+export const MAX_REPLIES = 20; // a conversation never goes on forever
 
 export interface Line {
   say: string;
-  turn?: Turn; // only for lines from the file: their translation, goal and example
+  translation?: string; // this and the example: only for the opening
+  example?: string;
   before?: string; // only for written lines: what the learner had said
 }
 
@@ -28,23 +29,20 @@ export interface SessionState {
     | 'ready' // the learner's turn
     | 'checking'
     | 'writing' // the verdict is there, the next line is not
-    | 'stuck' // the next line failed; see resume() and useFixedLines()
+    | 'stuck' // the next line failed; see resume()
     | 'finished';
   entries: Entry[];
   line: Line; // the one to reply to
-  position: number | null; // which of the fixed lines, or null in a free conversation
   error: unknown; // why the last step failed; a failure is never a verdict
   counts: { good: number; mistakes: number; skipped: number };
 }
 
 export interface Partner {
   judge: (line: Line, reply: string, signal: AbortSignal) => Promise<Verdict>;
-  free?: {
-    doneWhen: string[];
-    progress: (history: Said[], open: string[], signal: AbortSignal) => Promise<TalkProgress>;
-    next: (history: Said[], open: string[], signal: AbortSignal) => Promise<string>;
-    close: (history: Said[], signal: AbortSignal) => Promise<string>;
-  };
+  doneWhen: string[];
+  progress: (history: Said[], open: string[], signal: AbortSignal) => Promise<TalkProgress>;
+  next: (history: Said[], open: string[], signal: AbortSignal) => Promise<string>;
+  close: (history: Said[], signal: AbortSignal) => Promise<string>;
 }
 
 // What was really said: rejected replies are not part of the conversation.
@@ -61,7 +59,6 @@ export function historyOf(entries: Entry[]): Said[] {
 
 export class Session {
   state: SessionState;
-  private readonly turns: Turn[];
   private readonly partner: Partner;
   private readonly onChange: (state: SessionState) => void;
   private readonly controller = new AbortController();
@@ -69,17 +66,14 @@ export class Session {
   private unchecked = false; // a good reply that progress() did not look at yet
   private closing = false;
 
-  constructor(conversation: Conversation, partner: Partner, onChange: (state: SessionState) => void = () => {}) {
-    this.turns = conversation.turns;
+  constructor(opening: Opening, partner: Partner, onChange: (state: SessionState) => void = () => {}) {
     this.partner = partner;
     this.onChange = onChange;
-    this.open = partner.free?.doneWhen ?? [];
-    const line = this.fixedLine(0);
+    this.open = partner.doneWhen;
     this.state = {
       phase: 'ready',
-      entries: [{ kind: 'line', line }],
-      line,
-      position: partner.free ? null : 0,
+      entries: [{ kind: 'line', line: opening }],
+      line: opening,
       error: null,
       counts: { good: 0, mistakes: 0, skipped: 0 },
     };
@@ -132,13 +126,6 @@ export class Session {
     }
   }
 
-  // After 'stuck': goes on with the lines from the file, and keeps what was said.
-  useFixedLines(): void {
-    if (this.state.phase === 'stuck') {
-      this.showFixedLine(this.total);
-    }
-  }
-
   // The learner leaves: stop what is running and ignore whatever still comes.
   close(): void {
     this.controller.abort();
@@ -153,39 +140,16 @@ export class Session {
     return good + mistakes + skipped;
   }
 
-  private fixedLine(position: number): Line {
-    const turn = this.turns[position];
-    return { say: turn.say, turn };
-  }
-
   private async goOn(result: keyof SessionState['counts'], entries: Entry[]): Promise<void> {
     const counts = { ...this.state.counts, [result]: this.state.counts[result] + 1 };
-    const { position } = this.state;
     this.update({ counts, entries, error: null });
 
-    if (position === null) {
-      await this.writeNext();
-    } else {
-      this.showFixedLine(position + 1);
-    }
-  }
-
-  private showFixedLine(position: number): void {
-    if (position >= this.turns.length) {
-      this.update({ phase: 'finished', error: null });
-    } else {
-      this.say(this.fixedLine(position), { position, error: null, phase: 'ready' });
-    }
+    await this.writeNext();
   }
 
   private async writeNext(): Promise<void> {
-    const { free } = this.partner;
+    const { progress, next, close } = this.partner;
     const { signal } = this.controller;
-
-    if (!free) {
-      return;
-    }
-
     this.update({ phase: 'writing', error: null });
     const history = historyOf(this.state.entries);
     const last = history.at(-1);
@@ -193,7 +157,7 @@ export class Session {
 
     try {
       if (this.unchecked && !this.closing) {
-        const { achieved, leaving } = await free.progress(history, this.open, signal);
+        const { achieved, leaving } = await progress(history, this.open, signal);
         this.open = this.open.filter((item) => !achieved.includes(item));
         this.closing = leaving || this.open.length === 0;
         this.unchecked = false;
@@ -202,7 +166,7 @@ export class Session {
       this.closing ||= this.total >= MAX_REPLIES;
 
       if (!this.closing) {
-        this.say({ say: await free.next(history, this.open, signal), before }, { phase: 'ready' });
+        this.say({ say: await next(history, this.open, signal), before }, { phase: 'ready' });
         return;
       }
     } catch (error) {
@@ -211,7 +175,7 @@ export class Session {
     }
 
     try {
-      this.say({ say: await free.close(history, signal), before }, { phase: 'finished' });
+      this.say({ say: await close(history, signal), before }, { phase: 'finished' });
     } catch {
       this.update({ phase: 'finished' }); // everything was done; only the goodbye is missing
     }

@@ -1,4 +1,4 @@
-// Writes the next line of a free conversation with the writer model. What it is
+// Writes the next line of a conversation with the writer model. What it is
 // told is in writer/instructions.md; this file only picks the right parts of it.
 
 import { chat, OllamaError } from './ollama.ts';
@@ -11,7 +11,13 @@ export interface Instructions {
   rules: string;
   picture: string;
   languages: Record<Language, string>;
-  briefs: Map<string, { text: string; doneWhen: string[] }>; // per conversation id
+  briefs: Map<string, Brief>; // per conversation id
+}
+
+export interface Brief {
+  text: string;
+  doneWhen: string[];
+  questions: Map<string, string>; // the question from "Ask" for each item of "Done when"
 }
 
 export function parseInstructions(markdown: string): Instructions {
@@ -39,15 +45,23 @@ export function parseInstructions(markdown: string): Instructions {
 
   for (const [heading, text] of parts) {
     if (heading.startsWith('Conversation: ')) {
+      const id = heading.slice('Conversation: '.length);
+      const ask = (text.match(/^Ask: (.*)$/m)?.[1] ?? '').split('|').map((question) => question.trim());
+      const questions: Brief['questions'] = new Map();
+
+      for (const item of (text.match(/^Done when: (.*)$/m)?.[1] ?? '').split(';').filter((part) => part.trim())) {
+        const [, name, number] = item.match(/^(.*)\((\d+)\)\s*$/) ?? [];
+        const question = ask[Number(number) - 1];
+
+        if (!question) {
+          throw new Error(`instructions.md, ${id}: "${item.trim()}" needs the number of a question in "Ask", such as (1).`);
+        }
+
+        questions.set(name.trim(), question);
+      }
+
       // "Done when" is for the judge. The writer only hears what is still open.
-      const doneWhen = text.match(/^Done when: (.*)$/m)?.[1] ?? '';
-      briefs.set(heading.slice('Conversation: '.length), {
-        text: text.replace(/^Done when:.*$/m, '').trim(),
-        doneWhen: doneWhen
-          .replace(/\.$/, '')
-          .split(/;\s*/)
-          .filter(Boolean),
-      });
+      briefs.set(id, { text: text.replace(/^Done when:.*$/m, '').trim(), doneWhen: [...questions.keys()], questions });
     }
   }
 
@@ -65,18 +79,20 @@ const simplify = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-// What is wrong with a written line. "hard": never show it. "soft": it guesses
-// whether the learner is a man or a woman; better to ask for another one.
+// What is wrong with a written line. "hard": never show it. "soft": better to
+// ask for another one. It was said earlier in the talk, or it guesses whether
+// the learner is a man or a woman.
 export function lineProblem(line: string, { language, earlier, close }: { language: Language; earlier: string[]; close: boolean }): 'hard' | 'soft' | null {
   const sentences = line.split(/[.!?…]+(?:\s|$)/u).filter((s) => s.trim()).length;
+  const said = earlier.map(simplify);
   const markup = /[*_#`<>{}[\]]|\((?:OPEN|CLOSE)|^\p{L}+:\s/u;
 
-  if (!simplify(line) || sentences > 3 || markup.test(line) || earlier.some((e) => simplify(e) === simplify(line)) || (close && line.includes('?'))) {
+  if (!simplify(line) || sentences > 3 || markup.test(line) || said.at(-1) === simplify(line) || (close && line.includes('?'))) {
     return 'hard';
   }
 
   const gendered = /(?<!\p{L})(?:pan|pani|pana|panu|panią|państwo|państwa|państwu)(?!\p{L})|\p{L}ł[ae]?(?:by)?ś(?!\p{L})/iu;
-  return language === 'pl' && gendered.test(line) ? 'soft' : null;
+  return said.includes(simplify(line)) || (language === 'pl' && gendered.test(line)) ? 'soft' : null;
 }
 
 const clean = (text: string) =>
@@ -85,16 +101,39 @@ const clean = (text: string) =>
     .trim()
     .replace(/^["'“„”]+|["'“”]+$/gu, '');
 
+// After this many good replies the writer returns to what is still open. One
+// reply sooner when only one thing is left.
+const RETURN_AFTER = 3;
+
+// What the writer must work towards. It easily asks again what it was told, and
+// it cannot count, so the note does both: it says what is settled, and after a
+// few good replies it gives the question for the first open item. Never right
+// after a skip: the learner does not want that question now.
+function openNote(history: Said[], open: string[], questions: Brief['questions']): string {
+  const replies = history.filter((h) => h.who === 'learner').length;
+  const first = 'React to the learner or answer their question first.';
+
+  if (replies >= (open.length === 1 ? RETURN_AFTER - 1 : RETURN_AFTER) && history.at(-1)?.who === 'learner') {
+    return `(${first} Then ask only this: "${questions.get(open[0]) ?? ''}")`;
+  }
+
+  const settled = [...questions.keys()].filter((item) => !open.includes(item));
+  const known = settled.length > 0 ? `The learner has already ${settled.join('; ')}: do not ask that. ` : '';
+  return `(${known}OPEN: the learner has not yet ${open.join('; ')}. ${first})`;
+}
+
 const SKIPPED = '(The learner skips this question. Ask the next one.)';
 
 export class Writer {
   private readonly language: Language;
   private readonly system: string;
+  private readonly questions: Brief['questions'];
   private readonly options: AskOptions;
 
   constructor(conversation: Conversation, instructions: Instructions, options: AskOptions = {}) {
     const { id, language, picture } = conversation;
     this.language = language;
+    this.questions = instructions.briefs.get(id)?.questions ?? new Map();
     this.options = options;
     this.system = [
       instructions.rules.replaceAll('{{language}}', LANGUAGE_NAMES[language]),
@@ -113,7 +152,7 @@ export class Writer {
   }
 
   next(history: Said[], open: string[]): Promise<string> {
-    return this.write(history, `(OPEN: the learner has not yet ${open.join('; ')})`, false);
+    return this.write(history, openNote(history, open, this.questions), false);
   }
 
   close(history: Said[]): Promise<string> {
@@ -145,7 +184,8 @@ export class Writer {
     return messages;
   }
 
-  // Two tries. A "soft" problem is still better than no line at all.
+  // Two tries, the second with more variation. A "soft" problem is still better
+  // than no line at all.
   private async write(history: Said[], note: string, close: boolean): Promise<string> {
     const earlier = history.filter((h) => h.who === 'they').map((h) => h.text);
     let problem: unknown;
@@ -153,7 +193,7 @@ export class Writer {
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const line = clean(await chat(this.messages(history, note), this.options));
+        const line = clean(await chat(this.messages(history, note), { ...this.options, temperature: attempt ? 0.7 : undefined }));
         const wrong = lineProblem(line, { language: this.language, earlier, close });
 
         if (!wrong) {
@@ -163,7 +203,7 @@ export class Writer {
         if (wrong === 'soft') {
           usable = line;
         } else {
-          problem = new OllamaError('bad-line', 'The next line could not be written.', 'Try again, or go on with the fixed lines.');
+          problem = new OllamaError('bad-line', 'The next line could not be written.', 'Try again.');
         }
       } catch (error) {
         this.options.signal?.throwIfAborted();
@@ -194,7 +234,7 @@ export async function writeExample(conversation: Conversation, history: Said[], 
   const name = LANGUAGE_NAMES[conversation.language];
   const system = [
     `You help someone who learns ${name} at level A1-A2. Write one short, natural and correct reply that the learner could give to the last line.`,
-    `Only the reply itself, in ${name}, at most 10 words. No question, no quotes, no explanation. Never a placeholder: if a name is needed, make one up.`,
+    `Only the reply itself, in ${name}, at most 10 words. No question, no quotes, no slashes, no brackets, no explanation. Only if they ask for a name: the learner is called Robin.`,
     `The situation: ${conversation.scene}`,
     conversation.picture ? `In the picture: ${conversation.picture.description}` : '',
     conversation.language === 'pl' ? 'You do not know if the learner is a man or a woman. Use words that fit both.' : '',

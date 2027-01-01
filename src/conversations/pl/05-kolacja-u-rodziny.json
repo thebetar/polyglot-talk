@@ -4,50 +4,9 @@
   "title": "Kolacja u rodziny",
   "description": "Have dinner with a Polish family",
   "scene": "Dinner at the home of a Polish family. Aunt Basia, the host, talks to the learner, who is a guest.",
-  "turns": [
-    {
-      "say": "Cześć, wejdź, proszę! Jak minęła podróż?",
-      "translation": "Hi, please come in! How was your journey?",
-      "goal": "Say how the journey was.",
-      "example": "Dobrze, dziękuję. Pociąg był punktualny."
-    },
-    {
-      "say": "Rozumiem. Siadaj, proszę. Czego się napijesz?",
-      "translation": "I see. Please sit down. What would you like to drink?",
-      "goal": "Say what they would like to drink, or that they do not want anything.",
-      "example": "Poproszę herbatę z cytryną.",
-      "wrong": "W przyszłym roku, w maju."
-    },
-    {
-      "say": "Dobrze. Na kolację są dziś pierogi. Lubisz pierogi?",
-      "translation": "All right. We are having pierogi for dinner today. Do you like pierogi?",
-      "goal": "Say whether they like pierogi.",
-      "example": "Tak, bardzo lubię pierogi."
-    },
-    {
-      "say": "Mamy też zupę i sałatkę. Na co masz ochotę?",
-      "translation": "We also have soup and salad. What do you feel like having?",
-      "goal": "Say what they would like to eat.",
-      "example": "Poproszę trochę zupy.",
-      "wrong": "Mieszkam na trzecim piętrze."
-    },
-    {
-      "say": "Proszę, smacznego! A co u ciebie słychać?",
-      "translation": "Here you are, enjoy! And how are things with you?",
-      "goal": "Say how they are or what is new.",
-      "example": "Wszystko dobrze. Mam nową pracę."
-    },
-    {
-      "say": "Rozumiem. Nałożyć ci dokładkę?",
-      "translation": "I see. Shall I give you a second helping?",
-      "goal": "Accept or refuse more food.",
-      "example": "Nie, dziękuję, już nie mogę. Było pyszne!"
-    },
-    {
-      "say": "Dobrze. Dziękuję za miły wieczór. Wpadnij znowu niedługo!",
-      "translation": "All right. Thank you for a nice evening. Come by again soon!",
-      "goal": "Thank the host or say goodbye.",
-      "example": "Dziękuję za pyszną kolację! Do zobaczenia."
-    }
-  ]
+  "opening": {
+    "say": "Cześć, wejdź, proszę! Jak minęła podróż?",
+    "translation": "Hi, please come in! How was your journey?",
+    "example": "Dobrze, dziękuję. Pociąg był punktualny."
+  }
 }

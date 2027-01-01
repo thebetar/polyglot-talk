@@ -1,22 +1,17 @@
 import { createSignal, Match, onMount, Switch } from 'solid-js';
 import { loadProgress, saveProgress } from '../progress.ts';
 import type { Progress } from '../progress.ts';
-import { hasWriter, inspect, isReady } from '../setup.ts';
+import { inspect, isReady } from '../setup.ts';
 import type { Conversation } from '../types.ts';
 import { Dialogue } from './Dialogue.tsx';
 import { Menu } from './Menu.tsx';
 import { SetupScreen } from './Setup.tsx';
 
-type Screen =
-  | { name: 'starting' }
-  | { name: 'setup'; canGoBack: boolean }
-  | { name: 'menu' }
-  | { name: 'dialogue'; conversation: Conversation; free: boolean };
+type Screen = { name: 'starting' | 'setup' | 'menu' } | { name: 'dialogue'; conversation: Conversation };
 
 export function App() {
   const [progress, setProgress] = createSignal(loadProgress());
   const [screen, setScreen] = createSignal<Screen>({ name: 'starting' });
-  const [writer, setWriter] = createSignal(false); // is the writer installed?
   let lastOpened: string | undefined;
 
   const change = (part: Partial<Progress>) => saveProgress(setProgress({ ...progress(), ...part }));
@@ -27,49 +22,39 @@ export function App() {
   };
 
   onMount(async () => {
-    const found = await inspect();
-    setWriter(hasWriter(found));
-    show(isReady(found) ? { name: 'menu' } : { name: 'setup', canGoBack: false });
+    show({ name: isReady(await inspect()) ? 'menu' : 'setup' });
   });
 
-  const as = <Name extends Screen['name']>(name: Name) => {
+  const dialogue = () => {
     const current = screen();
-    return current.name === name ? (current as Extract<Screen, { name: Name }>) : null;
-  };
-
-  const toMenu = (withWriter: boolean) => {
-    setWriter(withWriter);
-    show({ name: 'menu' });
+    return current.name === 'dialogue' && current;
   };
 
   return (
     <Switch>
-      <Match when={as('setup')} keyed>
-        {({ canGoBack }) => <SetupScreen onReady={toMenu} onBack={canGoBack ? toMenu : undefined} />}
+      <Match when={screen().name === 'setup'}>
+        <SetupScreen onReady={() => show({ name: 'menu' })} />
       </Match>
-      <Match when={as('menu')}>
+      <Match when={screen().name === 'menu'}>
         <Menu
           progress={progress()}
-          hasWriter={writer()}
           onChange={change}
           onOpen={(conversation) => {
             lastOpened = conversation.id;
-            show({ name: 'dialogue', conversation, free: writer() && progress().mode === 'free' });
+            show({ name: 'dialogue', conversation });
           }}
-          onSetup={() => show({ name: 'setup', canGoBack: true })}
           focusOn={lastOpened}
         />
       </Match>
       {/* Keyed: "Again" shows a new screen object, and so a fresh dialogue. */}
-      <Match when={as('dialogue')} keyed>
-        {({ conversation, free }) => (
+      <Match when={dialogue()} keyed>
+        {({ conversation }) => (
           <Dialogue
             conversation={conversation}
-            free={free}
             onFinish={() => change({ done: [...new Set([...progress().done, conversation.id])] })}
-            onAgain={() => show({ name: 'dialogue', conversation, free })}
+            onAgain={() => show({ name: 'dialogue', conversation })}
             onLeave={() => show({ name: 'menu' })}
-            onSetup={() => show({ name: 'setup', canGoBack: false })}
+            onSetup={() => show({ name: 'setup' })}
           />
         )}
       </Match>

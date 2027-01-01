@@ -4,44 +4,9 @@
   "title": "Plany na weekend",
   "description": "Talk about your weekend with a colleague",
   "scene": "Two colleagues talk on Friday afternoon.",
-  "turns": [
-    {
-      "say": "Nareszcie piątek! Masz jakieś plany na weekend?",
-      "translation": "Friday at last! Do you have any plans for the weekend?",
-      "goal": "Say what they are going to do, or that they have no plans.",
-      "example": "Tak, jadę do rodziców."
-    },
-    {
-      "say": "Rozumiem. Ja w sobotę sprzątam mieszkanie. A co ty zwykle robisz w sobotę rano?",
-      "translation": "I see. On Saturday I am cleaning my flat. And what do you usually do on Saturday morning?",
-      "goal": "Say what they usually do on Saturday morning.",
-      "example": "Zwykle długo śpię, a potem robię zakupy.",
-      "wrong": "To jest zielony rower."
-    },
-    {
-      "say": "Jasne. W niedzielę idziemy ze znajomymi do kina. Chcesz iść z nami?",
-      "translation": "Sure. On Sunday I am going to the cinema with some friends. Do you want to come with us?",
-      "goal": "Accept or refuse the invitation.",
-      "example": "Chętnie! O której zaczyna się film?"
-    },
-    {
-      "say": "Film zaczyna się o szóstej. A jakie filmy lubisz?",
-      "translation": "The film starts at six. And what films do you like?",
-      "goal": "Say what films they like, or that they do not like films.",
-      "example": "Najbardziej lubię komedie.",
-      "wrong": "Autobus stoi przed szkołą."
-    },
-    {
-      "say": "Aha. A co robisz, kiedy cały dzień pada deszcz?",
-      "translation": "I see. And what do you do when it rains all day?",
-      "goal": "Say what they do on a rainy day.",
-      "example": "Zostaję w domu i czytam książkę."
-    },
-    {
-      "say": "Jasne. No to miłego weekendu!",
-      "translation": "Sure. Well, have a nice weekend!",
-      "goal": "Wish them a good weekend too, or say goodbye.",
-      "example": "Dzięki, nawzajem! Do poniedziałku."
-    }
-  ]
+  "opening": {
+    "say": "Nareszcie piątek! Masz jakieś plany na weekend?",
+    "translation": "Friday at last! Do you have any plans for the weekend?",
+    "example": "Tak, jadę do rodziców."
+  }
 }

@@ -1,4 +1,4 @@
-// Plays free conversations with the real models and prints them, to read them
+// Plays conversations with the real models and prints them, to read them
 // through. It uses the app's own code.
 //
 //   npm run play -- --lang pl
@@ -31,18 +31,16 @@ async function play(conversation: Conversation) {
     return line;
   };
 
-  const session = new Session(conversation, {
+  const session = new Session(conversation.opening, {
     judge: async (line, reply) => (await judge({ language, scene, say: line.say, picture: picture?.description, reply })).verdict,
-    free: {
-      doneWhen: instructions.briefs.get(id)!.doneWhen,
-      progress: async (history, open) => {
-        const progress = await checkProgress(scene, history, open);
-        console.log(`        [done: ${progress.achieved.join('; ') || '-'}${progress.leaving ? ' | leaving' : ''}]`);
-        return progress;
-      },
-      next: (history, open) => timed(writer.next(history, open)),
-      close: (history) => timed(writer.close(history)),
+    doneWhen: instructions.briefs.get(id)!.doneWhen,
+    progress: async (history, open) => {
+      const progress = await checkProgress(scene, history, open);
+      console.log(`        [done: ${progress.achieved.join('; ') || '-'}${progress.leaving ? ' | leaving' : ''}]`);
+      return progress;
     },
+    next: (history, open) => timed(writer.next(history, open)),
+    close: (history) => timed(writer.close(history)),
   });
 
   console.log(`\n### ${id}\nThey:    ${session.state.line.say}`);

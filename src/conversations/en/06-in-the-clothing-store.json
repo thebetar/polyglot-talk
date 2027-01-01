@@ -4,43 +4,8 @@
   "title": "In the clothing store",
   "description": "Look for clothes and try something on",
   "scene": "A clothing store. The shop assistant talks to the learner, who is a customer.",
-  "turns": [
-    {
-      "say": "Hello! Can I help you, or are you just looking?",
-      "goal": "Say what they are looking for, or that they are just looking.",
-      "example": "I'm looking for a warm sweater."
-    },
-    {
-      "say": "Okay. We have a sale on sweaters and jackets today. What size do you wear?",
-      "goal": "Say which size they wear.",
-      "example": "I usually wear a medium.",
-      "wrong": "Blue, please."
-    },
-    {
-      "say": "Thanks. And which colours do you like?",
-      "goal": "Say which colours they like.",
-      "example": "I like dark blue and grey.",
-      "wrong": "I go there by train."
-    },
-    {
-      "say": "Then maybe this sweater is something for you. Would you like to try it on?",
-      "goal": "Say whether they want to try it on.",
-      "example": "Yes, please. Where are the fitting rooms?"
-    },
-    {
-      "say": "The fitting rooms are at the back. So, what do you think of the sweater?",
-      "goal": "Give an opinion about the sweater.",
-      "example": "It's nice, but it's a little too big."
-    },
-    {
-      "say": "I understand. It costs forty pounds. Would you like to buy it?",
-      "goal": "Say whether they want to buy it.",
-      "example": "No, thank you. It's a bit too expensive."
-    },
-    {
-      "say": "That's fine. Thanks for coming in. Have a nice day!",
-      "goal": "Thank the shop assistant or say goodbye.",
-      "example": "Thanks for your help. Bye!"
-    }
-  ]
+  "opening": {
+    "say": "Hello! Can I help you, or are you just looking?",
+    "example": "I'm looking for a warm sweater."
+  }
 }

@@ -4,50 +4,9 @@
   "title": "In de kledingwinkel",
   "description": "Look for clothes and try something on",
   "scene": "A clothing store. The shop assistant talks to the learner, who is a customer.",
-  "turns": [
-    {
-      "say": "Goedemiddag! Kan ik u helpen of kijkt u even rond?",
-      "translation": "Good afternoon! Can I help you, or are you just looking around?",
-      "goal": "Say what they are looking for, or that they are just looking.",
-      "example": "Ik zoek een nette broek voor mijn werk."
-    },
-    {
-      "say": "Natuurlijk. De broeken hangen links en de truien rechts. Welke maat hebt u?",
-      "translation": "Of course. The trousers are on the left and the sweaters on the right. What size are you?",
-      "goal": "Say which size they wear.",
-      "example": "Ik heb meestal maat 40.",
-      "wrong": "Met de trein, om kwart over acht."
-    },
-    {
-      "say": "Oké. En welke kleur zoekt u?",
-      "translation": "Okay. And what colour are you looking for?",
-      "goal": "Say which colour they want.",
-      "example": "Donkerblauw of zwart.",
-      "wrong": "Om half drie, alstublieft."
-    },
-    {
-      "say": "Dan heb ik hier misschien iets voor u. Wilt u het even passen?",
-      "translation": "Then I may have something for you here. Would you like to try it on?",
-      "goal": "Say whether they want to try it on.",
-      "example": "Ja, graag. Waar zijn de paskamers?"
-    },
-    {
-      "say": "De paskamers zijn achterin, naast de spiegel. Wat vindt u ervan?",
-      "translation": "The fitting rooms are at the back, next to the mirror. What do you think of it?",
-      "goal": "Give an opinion about the clothes.",
-      "example": "Mooi, maar het is een beetje te klein."
-    },
-    {
-      "say": "Ik begrijp het. Het kost vijftig euro. Wilt u het kopen?",
-      "translation": "I understand. It costs fifty euros. Would you like to buy it?",
-      "goal": "Say whether they want to buy it.",
-      "example": "Nee, dank u. Ik wil nog even verder kijken."
-    },
-    {
-      "say": "Dat is goed. Bedankt en tot ziens!",
-      "translation": "That is fine. Thank you and goodbye!",
-      "goal": "Thank the shop assistant or say goodbye.",
-      "example": "Bedankt voor uw hulp. Tot ziens!"
-    }
-  ]
+  "opening": {
+    "say": "Goedemiddag! Kan ik u helpen of kijkt u even rond?",
+    "translation": "Good afternoon! Can I help you, or are you just looking around?",
+    "example": "Ik zoek een nette broek voor mijn werk."
+  }
 }

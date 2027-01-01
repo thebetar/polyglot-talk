@@ -4,38 +4,8 @@
   "title": "At the doctor",
   "description": "Tell the doctor what is wrong",
   "scene": "The office of a doctor. The doctor talks to the learner, who is the patient.",
-  "turns": [
-    {
-      "say": "Hello, please sit down. What's the problem?",
-      "goal": "Say what is wrong with their health.",
-      "example": "I have a bad headache.",
-      "wrong": "I would like a window seat, please."
-    },
-    {
-      "say": "I'm sorry to hear that. How long have you had this problem?",
-      "goal": "Say how long they have had the problem.",
-      "example": "Since yesterday evening."
-    },
-    {
-      "say": "I see. Do you have a fever?",
-      "goal": "Say whether they have a fever.",
-      "example": "No, I don't think so."
-    },
-    {
-      "say": "Okay. Are you taking any medicine at the moment?",
-      "goal": "Say whether they take any medicine.",
-      "example": "Yes, I took a painkiller this morning."
-    },
-    {
-      "say": "All right. I think you need some rest. Can you stay at home for a few days?",
-      "goal": "Say whether they can stay at home.",
-      "example": "Yes, I can work from home.",
-      "wrong": "The shop sells green apples."
-    },
-    {
-      "say": "I understand. Come back next week if you don't feel better. Take care!",
-      "goal": "Thank the doctor or say goodbye.",
-      "example": "Thank you, doctor. Goodbye."
-    }
-  ]
+  "opening": {
+    "say": "Hello, please sit down. What's the problem?",
+    "example": "I have a bad headache."
+  }
 }

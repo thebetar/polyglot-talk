@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isNewEnough, JUDGE, OllamaError, pull, WRITER } from '../src/ollama.ts';
-import { hasWriter, inspect, isReady, Setup } from '../src/setup.ts';
+import { BOTH_SIZE, isNewEnough, JUDGE, OllamaError, pull, WRITER } from '../src/ollama.ts';
+import { inspect, isReady, Setup } from '../src/setup.ts';
 
 const first = JUDGE.name;
 const second = WRITER.name;
@@ -91,6 +91,10 @@ function open(change?: Partial<Fake>) {
 
 afterEach(() => vi.useRealTimers());
 
+it('says how big both models are together', () => {
+  expect(parseFloat(BOTH_SIZE)).toBeCloseTo(parseFloat(JUDGE.size) + parseFloat(WRITER.size));
+});
+
 describe('isNewEnough', () => {
   it.each([
     ['0.40.4', true],
@@ -111,19 +115,13 @@ describe('inspect', () => {
     const found = await inspect({ fetch: fakeOllama({ models: [second, first, 'another:1b'] }).fetch });
     expect(found).toMatchObject({ ollama: 'ready', version: '0.40.24', newEnough: true, installed: [first, second] });
     expect(isReady(found)).toBe(true);
-    expect(hasWriter(found)).toBe(true);
-  });
-
-  it('is ready without the writer', async () => {
-    const found = await inspect({ fetch: fakeOllama({ models: [first] }).fetch });
-    expect(isReady(found)).toBe(true);
-    expect(hasWriter(found)).toBe(false);
   });
 
   it.each<[string, Partial<Fake>, object]>([
     ['no Ollama', { running: false }, { ollama: 'missing', version: null, installed: [] }],
-    ['an old Ollama', { version: '0.39.0', models: [first] }, { ollama: 'ready', version: '0.39.0', newEnough: false }],
+    ['an old Ollama', { version: '0.39.0', models: [first, second] }, { ollama: 'ready', version: '0.39.0', newEnough: false }],
     ['no model', { models: ['another:1b'] }, { ollama: 'ready', newEnough: true, installed: [] }],
+    ['only the judge', { models: [first] }, { installed: [first] }],
     ['only the writer', { models: [second] }, { installed: [second] }],
   ])('is not ready with %s', async (_name, change, expected) => {
     const found = await inspect({ fetch: fakeOllama(change).fetch });
@@ -194,7 +192,10 @@ describe('Setup', () => {
     await setup.download(first);
     expect(states.map((s) => s.task)).toContainEqual({ kind: 'download', model: first, completed: 25, total: 100 });
     expect(setup.state).toMatchObject({ task: null, error: null, installed: [first] });
-    expect(onReady).not.toHaveBeenCalled(); // the learner may want the writer too
+    await setup.start();
+    expect(fake.calls).not.toContain('/v1/systemone'); // the writer is still missing
+    await setup.download(second);
+    expect(onReady).not.toHaveBeenCalled(); // not by itself
     await setup.start();
     expect(states.map((s) => s.task)).toContainEqual({ kind: 'load' });
     expect(fake.calls.at(-1)).toBe('/v1/systemone');

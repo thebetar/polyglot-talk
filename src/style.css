@@ -183,40 +183,6 @@ button.small {
   font-weight: 600;
 }
 
-.modes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-bottom: 1rem;
-  color: var(--soft);
-  font-size: 0.9375rem;
-}
-
-.modes [role='group'] {
-  display: flex;
-}
-
-.modes [role='group'] button {
-  color: var(--text);
-}
-
-.modes [role='group'] button:first-child {
-  border-radius: 0.5rem 0 0 0.5rem;
-}
-
-.modes [role='group'] button:last-child {
-  margin-left: -1px;
-  border-radius: 0 0.5rem 0.5rem 0;
-}
-
-.modes [role='group'] button[aria-pressed='true'] {
-  position: relative;
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 600;
-}
-
 /* Setup */
 
 .setup {
@@ -232,10 +198,6 @@ button.small {
 
 .setup h1:focus {
   outline: none;
-}
-
-.setup .back {
-  margin: 0 0 0.5rem -0.5rem;
 }
 
 .steps {

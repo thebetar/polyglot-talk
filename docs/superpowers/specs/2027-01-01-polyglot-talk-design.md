@@ -1,5 +1,7 @@
 # Polyglot Talk: design
 
+> **Changed later:** the fixed lines and the model choice are gone. Every conversation is free, and both models (nemotron-3.5-decision:8b and gemma4:e4b) are required. The README describes the app as it is now.
+
 Status: approved by Lars on 2027-01-01 (plan and menu mockup, then extended from 5 to 10 conversations per language).
 
 ## Why

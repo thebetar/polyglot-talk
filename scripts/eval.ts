@@ -3,8 +3,8 @@
 //   npm run eval
 //   npm run eval -- --lang pl --only examples --verbose
 //
-// --only: labelled (test/data/labelled.json), examples or wrong (both from the
-// conversations), or done (test/data/done.json: is the conversation done?)
+// --only: labelled (test/data/labelled.json), examples or wrong (the openings and
+// test/data/scripted.json), or done (test/data/done.json: is the conversation done?)
 
 import { parseArgs } from 'node:util';
 import { checkProgress, judge } from '../src/judge.ts';
@@ -33,6 +33,14 @@ interface Labelled {
   accept: boolean;
 }
 
+// A line that fits a conversation, and a good or clearly wrong reply to it.
+interface Scripted {
+  conversation: string;
+  say: string;
+  reply: string;
+  accept: boolean;
+}
+
 // A conversation, and whether it is done after the last reply.
 interface Talk {
   conversation: string;
@@ -49,22 +57,14 @@ function loadCases(): Case[] {
     grammar: set === 'smallmistake' ? (kind as Case['grammar']) : undefined,
   }));
 
-  for (const conversation of readConversations()) {
-    conversation.turns.forEach((turn, i) => {
-      const common = {
-        language: conversation.language,
-        scene: conversation.scene,
-        say: turn.say,
-        goal: turn.goal,
-        picture: conversation.picture?.description,
-        from: `${conversation.id} ${i + 1}`,
-      };
-      cases.push({ ...common, group: 'examples', reply: turn.example, accept: true });
+  const scripted = readJson<Scripted[]>('test/data/scripted.json');
 
-      if (turn.wrong) {
-        cases.push({ ...common, group: 'wrong', reply: turn.wrong, accept: false });
-      }
-    });
+  for (const { id, language, scene, picture, opening } of readConversations()) {
+    const own = scripted.filter(({ conversation }) => conversation === id);
+
+    for (const { say, reply, accept } of [{ say: opening.say, reply: opening.example, accept: true }, ...own]) {
+      cases.push({ group: accept ? 'examples' : 'wrong', from: id, language, scene, picture: picture?.description, say, reply, accept });
+    }
   }
 
   return cases;

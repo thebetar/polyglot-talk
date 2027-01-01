@@ -9,44 +9,9 @@
     "alt": "Drawing of a street with a canal",
     "description": "A canal in a Dutch city. It is raining and there are grey clouds. A woman in a yellow coat is cycling over a bridge. There is a red boat on the canal. Three ducks are swimming in the water. Behind the canal there are four tall, narrow houses."
   },
-  "turns": [
-    {
-      "say": "Kijk naar het plaatje. Wat zie je?",
-      "translation": "Look at the picture. What do you see?",
-      "goal": "Name something in the picture.",
-      "example": "Ik zie een gracht met een rode boot.",
-      "wrong": "Ik zie een strand met palmbomen."
-    },
-    {
-      "say": "Goed. Wat doet de vrouw op de brug?",
-      "translation": "Good. What is the woman on the bridge doing?",
-      "goal": "Say what the woman is doing.",
-      "example": "Ze fietst over de brug."
-    },
-    {
-      "say": "En welke kleur heeft haar jas?",
-      "translation": "And what colour is her coat?",
-      "goal": "Say the colour of her coat.",
-      "example": "Haar jas is geel.",
-      "wrong": "Haar jas is zwart."
-    },
-    {
-      "say": "Hoeveel eenden zwemmen er in het water?",
-      "translation": "How many ducks are swimming in the water?",
-      "goal": "Say how many ducks there are.",
-      "example": "Er zwemmen drie eenden in het water."
-    },
-    {
-      "say": "Wat voor weer is het?",
-      "translation": "What is the weather like?",
-      "goal": "Describe the weather in the picture.",
-      "example": "Het regent."
-    },
-    {
-      "say": "Zou jij hier willen wonen? Waarom wel of niet?",
-      "translation": "Would you like to live here? Why, or why not?",
-      "goal": "Say whether they would like to live there, and why.",
-      "example": "Ja, want ik vind de huizen mooi."
-    }
-  ]
+  "opening": {
+    "say": "Kijk naar het plaatje. Wat zie je?",
+    "translation": "Look at the picture. What do you see?",
+    "example": "Ik zie een gracht met een rode boot."
+  }
 }

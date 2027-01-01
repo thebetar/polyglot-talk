@@ -1,17 +1,16 @@
 import { createSignal, Match, onCleanup, onMount, Show, Switch } from 'solid-js';
 import type { JSX } from 'solid-js';
-import { getBaseUrl, JUDGE, MIN_VERSION, OllamaError, WRITER } from '../ollama.ts';
-import { hasWriter, isReady, Setup } from '../setup.ts';
+import { BOTH_SIZE, getBaseUrl, JUDGE, MIN_VERSION, OllamaError, WRITER } from '../ollama.ts';
+import { isReady, Setup } from '../setup.ts';
 
 interface Props {
-  onReady: (hasWriter: boolean) => void;
-  onBack?: (hasWriter: boolean) => void; // only when there is a working menu to go back to
+  onReady: () => void;
 }
 
-type StepState = 'done' | 'needs you' | 'optional' | 'busy' | 'later';
+type StepState = 'done' | 'needs you' | 'busy' | 'waiting';
 
 export function SetupScreen(props: Props) {
-  const setup = new Setup({ onReady: () => props.onReady(hasWriter(setup.state)), onChange: (next) => setState(next) });
+  const setup = new Setup({ onReady: () => props.onReady(), onChange: (next) => setState(next) });
   const [state, setState] = createSignal(setup.state);
 
   const running = () => state().ollama === 'ready';
@@ -31,12 +30,12 @@ export function SetupScreen(props: Props) {
   onCleanup(() => setup.close());
 
   const runningStep = (): StepState => (running() ? 'done' : state().ollama === 'checking' ? 'busy' : 'needs you');
-  const versionStep = (): StepState => (!running() ? 'later' : state().newEnough ? 'done' : 'needs you');
-  const modelStep = (model: string, missing: StepState): StepState => {
+  const versionStep = (): StepState => (!running() ? 'waiting' : state().newEnough ? 'done' : 'needs you');
+  const modelStep = (model: string): StepState => {
     if (!usable()) {
-      return 'later';
+      return 'waiting';
     }
-    return download(model) ? 'busy' : state().installed.includes(model) ? 'done' : missing;
+    return download(model) ? 'busy' : state().installed.includes(model) ? 'done' : 'needs you';
   };
 
   // The button or the progress of one model.
@@ -47,7 +46,7 @@ export function SetupScreen(props: Props) {
         fallback={
           <button
             type="button"
-            class={model.name === JUDGE.name ? 'primary' : undefined}
+            class="primary"
             aria-disabled={Boolean(task())}
             onClick={() => void setup.download(model.name)}
           >
@@ -75,15 +74,10 @@ export function SetupScreen(props: Props) {
 
   return (
     <main class="setup">
-      <Show when={props.onBack}>
-        <button type="button" class="quiet back" onClick={() => props.onBack?.(hasWriter(state()))}>
-          <span aria-hidden="true">← </span>Back
-        </button>
-      </Show>
       <h1 ref={heading} tabindex="-1">
         Set up Polyglot Talk
       </h1>
-      <p class="intro">The models run on your own computer. What you type stays here.</p>
+      <p class="intro">You need two models, together {BOTH_SIZE}. They run on your own computer, and what you type stays here.</p>
 
       <ol class="steps">
         <Step title="Ollama is running" state={runningStep()}>
@@ -116,15 +110,14 @@ export function SetupScreen(props: Props) {
           </Show>
         </Step>
 
-        <Step title="The judge is installed" state={modelStep(JUDGE.name, 'needs you')}>
+        <Step title="The judge is installed" state={modelStep(JUDGE.name)}>
           <p class="about">{JUDGE.name} checks your replies and decides when a conversation is done.</p>
           {Download(JUDGE)}
         </Step>
 
-        <Step title="The writer is installed" state={modelStep(WRITER.name, 'optional')}>
+        <Step title="The writer is installed" state={modelStep(WRITER.name)}>
           <p class="about">
-            {WRITER.name} writes the other person's lines, so that they react to what you say. It needs about 9 GB of free memory. Without it you practise
-            with fixed lines.
+            {WRITER.name} writes the other person's lines, so that they react to what you say. It needs about 9 GB of free memory.
           </p>
           {Download(WRITER)}
         </Step>
@@ -158,7 +151,7 @@ function Step(props: { title: string; state: StepState; children?: JSX.Element }
       <h2>
         {props.title}{' '}
         <span class="step-state" classList={{ done: props.state === 'done', needed: props.state === 'needs you' }}>
-          {{ done: 'Done', 'needs you': 'Needs you', optional: 'Optional', busy: 'Busy…', later: 'Later' }[props.state]}
+          {{ done: 'Done', 'needs you': 'Needs you', busy: 'Busy…', waiting: 'Waiting' }[props.state]}
         </span>
       </h2>
       {props.children}

@@ -9,44 +9,9 @@
     "alt": "Drawing of a person with an animal",
     "description": "An older woman, standing outside. She has short grey hair and glasses. She wears a red coat, a green scarf and black shoes. She has a brown handbag. Next to her is a small white dog on a lead."
   },
-  "turns": [
-    {
-      "say": "Popatrz na obrazek. Jak wygląda ta osoba?",
-      "translation": "Look at the picture. What does this person look like?",
-      "goal": "Describe the person.",
-      "example": "To starsza kobieta. Ma krótkie siwe włosy.",
-      "wrong": "To młody mężczyzna z brodą."
-    },
-    {
-      "say": "Dobrze. W co jest ubrana?",
-      "translation": "Good. What is she wearing?",
-      "goal": "Name clothes she is wearing.",
-      "example": "Ma na sobie czerwony płaszcz i zielony szalik."
-    },
-    {
-      "say": "A czy nosi okulary?",
-      "translation": "And does she wear glasses?",
-      "goal": "Say whether she wears glasses.",
-      "example": "Tak, nosi okulary."
-    },
-    {
-      "say": "Jakiego koloru jest jej torebka?",
-      "translation": "What colour is her handbag?",
-      "goal": "Say the colour of her handbag.",
-      "example": "Jej torebka jest brązowa."
-    },
-    {
-      "say": "Jakie zwierzę jest obok niej?",
-      "translation": "What animal is next to her?",
-      "goal": "Say which animal is next to her.",
-      "example": "Obok niej jest mały biały pies.",
-      "wrong": "Obok niej jest czarny kot."
-    },
-    {
-      "say": "Jak myślisz, dokąd ona idzie?",
-      "translation": "Where do you think she is going?",
-      "goal": "Guess where she is going.",
-      "example": "Myślę, że idzie z psem do parku."
-    }
-  ]
+  "opening": {
+    "say": "Popatrz na obrazek. Jak wygląda ta osoba?",
+    "translation": "Look at the picture. What does this person look like?",
+    "example": "To starsza kobieta. Ma krótkie siwe włosy."
+  }
 }

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildProgressRequest, buildRequest, checkProgress, decide, judge, quickCheck, readScores, THRESHOLDS } from '../src/judge.ts';
 import type { JudgeInput, Scores } from '../src/judge.ts';
 
-const input: JudgeInput = { language: 'nl', scene: 'A bakery.', say: 'Goedemorgen! Wat mag het zijn?', goal: 'Order bread.', reply: ' Een brood, graag. ' };
+const input: JudgeInput = { language: 'nl', scene: 'A bakery.', say: 'Goedemorgen! Wat mag het zijn?', reply: ' Een brood, graag. ' };
 const good: Scores = { fits: 0.9, lang: 'dutch', name: 0, form: 1.9 };
 
 const answers = (s: Scores) => ({
@@ -34,9 +34,9 @@ describe('quickCheck', () => {
 });
 
 describe('buildRequest', () => {
-  it('sends the scene, the line, the goal and the trimmed reply', () => {
+  it('sends the scene, the line and the trimmed reply', () => {
     const request = buildRequest(input);
-    expect(request.state).toEqual({ scene: 'A bakery.', they_said: input.say, goal: 'Order bread.', learner_reply: 'Een brood, graag.' });
+    expect(request.state).toEqual({ scene: 'A bakery.', they_said: input.say, learner_reply: 'Een brood, graag.' });
     expect(Object.entries(request.questions).map(([key, q]) => [key, q.type])).toEqual([['fits', 'noul'], ['lang', 'choice'], ['name', 'noul'], ['form', 'score']]);
     expect(request.questions.form.instructions).toContain('Dutch');
   });

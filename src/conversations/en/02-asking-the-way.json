@@ -4,38 +4,8 @@
   "title": "Asking the way",
   "description": "Find your way in a city you do not know",
   "scene": "A street in a city. A friendly stranger helps the learner, who is lost.",
-  "turns": [
-    {
-      "say": "Hello! You look a bit lost. Where do you want to go?",
-      "goal": "Say which place they are looking for.",
-      "example": "I'm looking for the train station.",
-      "wrong": "I usually eat bread for breakfast."
-    },
-    {
-      "say": "Okay. It's about fifteen minutes from here. Do you want to walk or take the bus?",
-      "goal": "Say whether they want to walk or take the bus.",
-      "example": "I'd like to walk."
-    },
-    {
-      "say": "All right. First go straight on, then turn left at the church. Can you repeat that?",
-      "goal": "Repeat the directions, or ask to hear them again.",
-      "example": "Straight on, and then left at the church."
-    },
-    {
-      "say": "It's not difficult: straight on, and left at the church. Is this your first time in this city?",
-      "goal": "Say whether it is their first time in this city.",
-      "example": "Yes, it's my first time here."
-    },
-    {
-      "say": "I've lived here for years. What would you like to see here?",
-      "goal": "Say what they would like to see or do in the city.",
-      "example": "I'd like to see the old castle.",
-      "wrong": "The soup is too salty."
-    },
-    {
-      "say": "I understand. Well, I have to go now. Good luck!",
-      "goal": "Thank the stranger or say goodbye.",
-      "example": "Thank you for your help! Goodbye."
-    }
-  ]
+  "opening": {
+    "say": "Hello! You look a bit lost. Where do you want to go?",
+    "example": "I'm looking for the train station."
+  }
 }

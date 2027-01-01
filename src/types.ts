@@ -1,11 +1,10 @@
 export type Language = 'en' | 'nl' | 'pl';
 
-export interface Turn {
+// How a conversation starts. The writer model writes the lines after it.
+export interface Opening {
   say: string; // the other person's line
   translation?: string; // in English, shown on request; left out in English conversations
-  goal: string; // what a reply should achieve, in English, read by the judge
   example: string; // a good reply
-  wrong?: string; // a clearly wrong reply in the right language, only used by `npm run eval`
 }
 
 export interface Picture {
@@ -21,7 +20,7 @@ export interface Conversation {
   description: string; // in English
   scene: string; // who talks to whom and where, in English, read by the judge
   picture?: Picture;
-  turns: Turn[];
+  opening: Opening;
 }
 
 // One accepted line of a conversation, in order.

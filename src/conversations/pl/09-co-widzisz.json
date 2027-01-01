@@ -9,44 +9,9 @@
     "alt": "Drawing of a kitchen",
     "description": "A kitchen. A man in a white apron is cooking soup in a big pot on the stove. A black cat is sleeping on a chair. On the table there are a loaf of bread and three red apples. Through the window you can see that it is snowing."
   },
-  "turns": [
-    {
-      "say": "Popatrz na obrazek. Co widzisz?",
-      "translation": "Look at the picture. What do you see?",
-      "goal": "Name something in the picture.",
-      "example": "Widzę kuchnię i czarnego kota.",
-      "wrong": "Widzę plażę i morze."
-    },
-    {
-      "say": "Dobrze. Co robi mężczyzna?",
-      "translation": "Good. What is the man doing?",
-      "goal": "Say what the man is doing.",
-      "example": "Gotuje zupę."
-    },
-    {
-      "say": "A gdzie jest kot?",
-      "translation": "And where is the cat?",
-      "goal": "Say where the cat is.",
-      "example": "Kot śpi na krześle.",
-      "wrong": "Kot siedzi na dachu."
-    },
-    {
-      "say": "Co jest na stole?",
-      "translation": "What is on the table?",
-      "goal": "Say what is on the table.",
-      "example": "Na stole jest chleb i trzy jabłka."
-    },
-    {
-      "say": "Jaka jest pogoda za oknem?",
-      "translation": "What is the weather like outside the window?",
-      "goal": "Describe the weather in the picture.",
-      "example": "Za oknem pada śnieg."
-    },
-    {
-      "say": "Podoba ci się ta kuchnia? Dlaczego?",
-      "translation": "Do you like this kitchen? Why?",
-      "goal": "Say whether they like the kitchen, and why.",
-      "example": "Tak, bo jest ciepła i przytulna."
-    }
-  ]
+  "opening": {
+    "say": "Popatrz na obrazek. Co widzisz?",
+    "translation": "Look at the picture. What do you see?",
+    "example": "Widzę kuchnię i czarnego kota."
+  }
 }

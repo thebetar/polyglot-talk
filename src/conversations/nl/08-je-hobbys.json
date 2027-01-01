@@ -4,44 +4,9 @@
   "title": "Je hobby's",
   "description": "Talk about what you do in your free time",
   "scene": "Two people who are getting to know each other talk about their hobbies.",
-  "turns": [
-    {
-      "say": "Vertel eens, wat doe je graag in je vrije tijd?",
-      "translation": "Tell me, what do you like to do in your free time?",
-      "goal": "Name something they like to do.",
-      "example": "Ik speel graag voetbal met vrienden.",
-      "wrong": "De winkel is om zes uur dicht."
-    },
-    {
-      "say": "Leuk! Hoe vaak doe je dat?",
-      "translation": "Nice! How often do you do that?",
-      "goal": "Say how often they do it.",
-      "example": "Elke woensdagavond."
-    },
-    {
-      "say": "Oké. Doe je dat liever alleen of met anderen?",
-      "translation": "Okay. Do you prefer doing that alone or with others?",
-      "goal": "Say whether they prefer to do it alone or with others.",
-      "example": "Liever met anderen, dat is gezelliger."
-    },
-    {
-      "say": "Dat snap ik. Ik kook graag. Kook jij ook weleens?",
-      "translation": "I get that. I like cooking. Do you ever cook too?",
-      "goal": "Say whether they ever cook.",
-      "example": "Ja, maar ik ben niet zo'n goede kok."
-    },
-    {
-      "say": "Oké! En naar welke muziek luister je graag?",
-      "translation": "Okay! And what music do you like listening to?",
-      "goal": "Name music they like, or say they do not listen to music.",
-      "example": "Ik luister graag naar jazz.",
-      "wrong": "Ik heb een blauwe jas."
-    },
-    {
-      "say": "Interessant. Welke hobby zou je nog willen leren?",
-      "translation": "Interesting. What hobby would you still like to learn?",
-      "goal": "Name a hobby they would like to learn, or say none.",
-      "example": "Ik zou graag piano willen leren spelen."
-    }
-  ]
+  "opening": {
+    "say": "Vertel eens, wat doe je graag in je vrije tijd?",
+    "translation": "Tell me, what do you like to do in your free time?",
+    "example": "Ik speel graag voetbal met vrienden."
+  }
 }

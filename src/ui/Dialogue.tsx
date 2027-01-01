@@ -15,7 +15,6 @@ const SLOW_MS = { judge: 2500, writer: 7000 }; // after this long, the model is 
 
 interface Props {
   conversation: Conversation;
-  free: boolean; // the writer writes the lines
   onFinish: () => void;
   onAgain: () => void;
   onLeave: () => void;
@@ -23,25 +22,21 @@ interface Props {
 }
 
 export function Dialogue(props: Props) {
-  // One dialogue belongs to one conversation and one way of playing it.
+  // One dialogue belongs to one conversation.
   const { conversation } = props;
-  const { id, language, scene, turns } = conversation;
+  const { id, language, scene } = conversation;
   const picture = conversation.picture?.description;
   const leaving = new AbortController();
-  const writer = props.free ? new Writer(conversation, INSTRUCTIONS, { signal: leaving.signal }) : null;
+  const writer = new Writer(conversation, INSTRUCTIONS, { signal: leaving.signal });
 
   const session = new Session(
-    conversation,
+    conversation.opening,
     {
-      judge: async (line, reply, signal) => (await judge({ language, scene, say: line.say, goal: line.turn?.goal, picture, reply }, { signal })).verdict,
-      free: writer
-        ? {
-            doneWhen: INSTRUCTIONS.briefs.get(id)?.doneWhen ?? [],
-            progress: (history, open, signal) => checkProgress(scene, history, open, { signal }),
-            next: (history, open) => writer.next(history, open),
-            close: (history) => writer.close(history),
-          }
-        : undefined,
+      judge: async (line, reply, signal) => (await judge({ language, scene, say: line.say, picture, reply }, { signal })).verdict,
+      doneWhen: INSTRUCTIONS.briefs.get(id)?.doneWhen ?? [],
+      progress: (history, open, signal) => checkProgress(scene, history, open, { signal }),
+      next: (history, open) => writer.next(history, open),
+      close: (history) => writer.close(history),
     },
     follow,
   );
@@ -55,7 +50,6 @@ export function Dialogue(props: Props) {
 
   const phase = () => state().phase;
   const finished = () => phase() === 'finished';
-  const free = () => state().position === null;
   const error = () => state().error ?? warmUpError();
   const replies = () => state().counts.good + state().counts.mistakes;
 
@@ -67,7 +61,7 @@ export function Dialogue(props: Props) {
     setWarmUpError(null);
     setWarming(true);
     // Only a head start: when the writer fails, the first line says so.
-    writer?.warmUp(session.state.line.say).catch(() => {});
+    writer.warmUp(session.state.line.say).catch(() => {});
 
     try {
       await warmUp({ signal: leaving.signal });
@@ -190,8 +184,8 @@ export function Dialogue(props: Props) {
 
     const { line, entries } = state();
 
-    if (line.turn) {
-      setExample(line.turn.example);
+    if (line.example) {
+      setExample(line.example);
       return;
     }
 
@@ -219,8 +213,8 @@ export function Dialogue(props: Props) {
         </button>
         <h1 lang={language}>{conversation.title}</h1>
         <span class="count">
-          <Show when={!free()} fallback={replies() > 0 && `${replies()} ${replies() === 1 ? 'reply' : 'replies'}`}>
-            {state().position! + 1} of {turns.length}
+          <Show when={replies() > 0}>
+            {replies()} {replies() === 1 ? 'reply' : 'replies'}
           </Show>
         </span>
       </header>
@@ -262,11 +256,6 @@ export function Dialogue(props: Props) {
                 <button type="button" onClick={tryAgain}>
                   Try again
                 </button>
-                <Show when={phase() === 'stuck'}>
-                  <button type="button" onClick={() => session.useFixedLines()}>
-                    Go on with fixed lines
-                  </button>
-                </Show>
                 <Show when={needsSetup(problem())}>
                   <button type="button" onClick={() => props.onSetup()}>
                     Open the setup
@@ -348,9 +337,9 @@ function EntryView(props: { entry: Entry; language: Language }) {
               {(verdict) => (
                 <p class={`verdict ${verdict().result}`}>
                   {verdictText(verdict(), props.language)}
-                  <Show when={verdict().result === 'mistakes' && entry.line.turn}>
+                  <Show when={verdict().result === 'mistakes' && entry.line.example}>
                     {' '}
-                    For example: <span lang={props.language}>{entry.line.turn!.example}</span>
+                    For example: <span lang={props.language}>{entry.line.example}</span>
                   </Show>
                 </p>
               )}
@@ -361,9 +350,9 @@ function EntryView(props: { entry: Entry; language: Language }) {
       <Match when={entry.kind === 'skipped'}>
         <p class="skipped">
           Skipped.
-          <Show when={entry.line.turn}>
+          <Show when={entry.line.example}>
             {' '}
-            For example: <span lang={props.language}>{entry.line.turn!.example}</span>
+            For example: <span lang={props.language}>{entry.line.example}</span>
           </Show>
         </p>
       </Match>
@@ -378,7 +367,7 @@ function LineView(props: { line: Line; language: Language }) {
   const leaving = new AbortController();
   onCleanup(() => leaving.abort());
 
-  const translation = () => props.line.turn?.translation ?? written();
+  const translation = () => props.line.translation ?? written();
 
   async function toggle() {
     setOpen(!open());
