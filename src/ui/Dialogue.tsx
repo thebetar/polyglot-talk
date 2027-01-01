@@ -10,7 +10,7 @@ import { translateLine, Writer, writeExample } from '../writer.ts';
 import { ProblemText } from './Setup.tsx';
 
 const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', nl: 'Dutch', pl: 'Polish' };
-const WRITING: Record<Language, string> = { en: 'Writing…', nl: 'Aan het typen…', pl: 'Pisze…' };
+const WRITING: Record<Language, string> = { en: 'Writing', nl: 'Aan het typen', pl: 'Pisze' };
 const SLOW_MS = { judge: 2500, writer: 7000 }; // after this long, the model is probably still loading
 
 interface Props {
@@ -228,6 +228,11 @@ export function Dialogue(props: Props) {
           <div class="theirs">
             <p class="bubble writing" lang={language}>
               {WRITING[language]}
+              <span class="dots" aria-hidden="true">
+                <span>.</span>
+                <span>.</span>
+                <span>.</span>
+              </span>
             </p>
           </div>
         </Show>
@@ -269,7 +274,7 @@ export function Dialogue(props: Props) {
 
       <div class="visually-hidden" aria-live="polite">
         <p>{announced().verdict}</p>
-        <p lang={language}>{phase() === 'writing' ? WRITING[language] : announced().line}</p>
+        <p lang={language}>{phase() === 'writing' ? `${WRITING[language]}…` : announced().line}</p>
       </div>
 
       <Show when={!finished()}>
