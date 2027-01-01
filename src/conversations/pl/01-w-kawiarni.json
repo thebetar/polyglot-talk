@@ -1,0 +1,47 @@
+{
+  "id": "pl-w-kawiarni",
+  "language": "pl",
+  "title": "W kawiarni",
+  "description": "Order something to drink and eat",
+  "scene": "A café in Poland. The barista serves the learner, who is a customer.",
+  "turns": [
+    {
+      "say": "Dzień dobry! Co podać?",
+      "translation": "Good morning! What can I get you?",
+      "goal": "Order something to drink or eat.",
+      "example": "Dzień dobry! Poproszę cappuccino.",
+      "wrong": "Mój brat mieszka w Gdańsku."
+    },
+    {
+      "say": "Oczywiście. Na miejscu czy na wynos?",
+      "translation": "Of course. For here or to take away?",
+      "goal": "Say whether it is for here or to take away.",
+      "example": "Na miejscu, proszę."
+    },
+    {
+      "say": "Dobrze. Może coś słodkiego? Mamy dziś świeżą szarlotkę.",
+      "translation": "All right. Maybe something sweet? We have fresh apple cake today.",
+      "goal": "Order something sweet, or say no.",
+      "example": "Tak, poproszę kawałek szarlotki."
+    },
+    {
+      "say": "Rozumiem. Płatność kartą czy gotówką?",
+      "translation": "I see. Paying by card or in cash?",
+      "goal": "Say how they want to pay: by card or in cash.",
+      "example": "Kartą, proszę.",
+      "wrong": "Mój pies lubi długie spacery."
+    },
+    {
+      "say": "Dziękuję. Na jakie imię zapisać zamówienie?",
+      "translation": "Thank you. What name should I put on the order?",
+      "goal": "Give a name for the order.",
+      "example": "Mam na imię Anna."
+    },
+    {
+      "say": "Dziękuję, zaraz wszystko będzie gotowe. Miłego dnia!",
+      "translation": "Thank you, everything will be ready in a moment. Have a nice day!",
+      "goal": "Thank the barista, wish them a nice day too, or say goodbye.",
+      "example": "Dziękuję, nawzajem!"
+    }
+  ]
+}

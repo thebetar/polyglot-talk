@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="0 0 480 400">
+  <rect width="480" height="400" fill="#f3ead8"/>
+  <rect y="346" width="480" height="54" fill="#d9c6a3"/>
+  <!-- legs and shoes -->
+  <path d="M202 246h76l4 112h-32l-10-76l-10 76h-32z" fill="#3568b0"/>
+  <path d="M194 356h38v14h-50q0-12 12-14zM248 356h38q12 2 12 14h-50z" fill="#fff" stroke="#8c8c8c" stroke-width="2"/>
+  <!-- sweater -->
+  <path d="M198 150h84l8 108H190z" fill="#ee8230"/>
+  <path d="M190 246h100v12H190z" fill="#cf6a1d"/>
+  <!-- arms -->
+  <path d="M204 164q-34 42-28 84" fill="none" stroke="#dd7526" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="176" cy="264" r="12" fill="#e0ab84"/>
+  <path d="M276 164q36 26 30 62q-4 10 26-8" fill="none" stroke="#dd7526" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- cup of coffee -->
+  <path d="M376 190q22 0 20 16t-24 14" fill="none" stroke="#fff" stroke-width="7"/>
+  <path d="M334 176h46l-5 54h-36z" fill="#fff" stroke="#b9b0a0" stroke-width="2"/>
+  <ellipse cx="357" cy="177" rx="23" ry="6" fill="#5b3820"/>
+  <path d="M348 160q-8-10 0-20t0-20M366 160q-8-10 0-20t0-20" fill="none" stroke="#a89c88" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="342" cy="212" r="12" fill="#e0ab84"/>
+  <!-- head -->
+  <rect x="228" y="124" width="24" height="30" fill="#cf9a74"/>
+  <ellipse cx="240" cy="92" rx="38" ry="44" fill="#e0ab84"/>
+  <circle cx="201" cy="94" r="8" fill="#e0ab84"/><circle cx="279" cy="94" r="8" fill="#e0ab84"/>
+  <!-- short black hair and beard -->
+  <path d="M200 84q-4-50 40-50t40 50l-7-4q-3-22-12-24q-22 8-42 0q-9 2-12 24z" fill="#1f1d1d"/>
+  <path d="M201 96q4 46 39 46t39-46q-6 16-16 16q-23-8-46 0q-10 0-16-16z" fill="#1f1d1d"/>
+  <path d="M226 119q14 8 28 0" fill="none" stroke="#e9b9a0" stroke-width="5" stroke-linecap="round"/>
+  <!-- glasses -->
+  <g fill="#fff" fill-opacity=".55" stroke="#3a2a20" stroke-width="4"><circle cx="223" cy="88" r="13"/><circle cx="257" cy="88" r="13"/></g>
+  <path d="M236 87h8M210 86l-9-3M270 86l9-3" stroke="#3a2a20" stroke-width="4"/>
+  <circle cx="224" cy="89" r="4" fill="#222"/><circle cx="256" cy="89" r="4" fill="#222"/>
+</svg>

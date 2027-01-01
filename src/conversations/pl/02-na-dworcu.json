@@ -1,0 +1,47 @@
+{
+  "id": "pl-na-dworcu",
+  "language": "pl",
+  "title": "Na dworcu",
+  "description": "Buy a train ticket",
+  "scene": "A ticket window at a Polish train station. The clerk talks to the learner, who wants to buy a train ticket.",
+  "turns": [
+    {
+      "say": "Dzień dobry, słucham.",
+      "translation": "Good morning, how can I help you?",
+      "goal": "Ask for a train ticket, or say where they want to go.",
+      "example": "Dzień dobry! Poproszę bilet do Krakowa."
+    },
+    {
+      "say": "Dobrze. Na kiedy ma być bilet?",
+      "translation": "All right. When should the ticket be for?",
+      "goal": "Say when they want to travel.",
+      "example": "Na jutro rano.",
+      "wrong": "Mam dwa koty i psa."
+    },
+    {
+      "say": "Rozumiem. W jedną stronę czy tam i z powrotem?",
+      "translation": "I see. One way or there and back?",
+      "goal": "Say whether they want a single or a return ticket.",
+      "example": "Tam i z powrotem, proszę."
+    },
+    {
+      "say": "Dobrze. Bilet normalny czy ulgowy?",
+      "translation": "All right. A full-price ticket or a reduced one?",
+      "goal": "Say whether they want a full-price or a reduced ticket.",
+      "example": "Normalny, proszę."
+    },
+    {
+      "say": "Jasne. Miejsce przy oknie czy przy przejściu?",
+      "translation": "Sure. A window seat or an aisle seat?",
+      "goal": "Say which seat they prefer.",
+      "example": "Przy oknie, jeśli można.",
+      "wrong": "Zupa jest za słona."
+    },
+    {
+      "say": "To będzie sześćdziesiąt złotych. Pociąg odjeżdża z peronu trzeciego. Szczęśliwej podróży!",
+      "translation": "That will be sixty zlotys. The train leaves from platform three. Have a good trip!",
+      "goal": "Pay, thank the clerk or say goodbye.",
+      "example": "Dziękuję bardzo! Do widzenia."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#c3ced6"/>
+  <!-- houses -->
+  <g>
+    <path d="M70 230V84h22V66h18V50h24v16h18v18h22v146z" fill="#a4503a"/>
+    <path d="M182 230V80q52-64 104 0v150z" fill="#d8b36a"/>
+    <path d="M294 230V90l52-52l52 52v140z" fill="#5d7c6a"/>
+    <path d="M406 230V84h22V66h18V50h24v16h18v18h22v146z" fill="#7d4a5c"/>
+    <g fill="#f4f1e6" stroke="#3d3a38" stroke-width="2">
+      <path d="M90 100h24v30H90zM130 100h24v30h-24zM90 146h24v30H90zM130 146h24v30h-24zM90 192h24v30H90z"/>
+      <path d="M202 100h24v30h-24zM242 100h24v30h-24zM202 146h24v30h-24zM242 146h24v30h-24zM242 192h24v30h-24z"/>
+      <path d="M314 100h24v30h-24zM354 100h24v30h-24zM314 146h24v30h-24zM354 146h24v30h-24zM314 192h24v30h-24z"/>
+      <path d="M426 100h24v30h-24zM466 100h24v30h-24zM426 146h24v30h-24zM466 146h24v30h-24zM466 192h24v30h-24z"/>
+    </g>
+    <path d="M130 190h24v40h-24zM202 190h24v40h-24zM354 190h24v40h-24zM426 190h24v40h-24z" fill="#2f3f36"/>
+  </g>
+  <!-- quay and canal -->
+  <rect y="228" width="640" height="20" fill="#8b7f74"/>
+  <rect y="248" width="640" height="152" fill="#5f93ad"/>
+  <g stroke="#86b3c8" stroke-width="4" stroke-linecap="round"><path d="M40 290h40M250 276h36M30 384h50M300 388h60M200 318h30"/></g>
+  <!-- boat -->
+  <g transform="translate(-52)">
+  <path d="M74 322h172q-8 44-34 44H104q-24 0-30-44z" fill="#cf3530"/><path d="M70 316h180v10H70z" fill="#f4f1e6"/>
+  <path d="M122 284h72v32h-72z" fill="#f4f1e6"/><path d="M132 292h20v14h-20zM164 292h20v14h-20z" fill="#6d98ad"/><path d="M116 276h84v9h-84z" fill="#8b2a26"/>
+  </g>
+  <!-- bridge -->
+  <path d="M330 262q150-56 310-26v164h-44q-4-82-96-82t-98 82h-72z" fill="#a98567"/>
+  <path d="M330 262q150-56 310-26v14q-160-30-310 26z" fill="#7d5f46"/>
+  <!-- cycling woman in a yellow coat -->
+  <g fill="none" stroke="#25282c" stroke-width="5"><circle cx="452" cy="200" r="25"/><circle cx="530" cy="194" r="25"/></g>
+  <path d="M452 200l22-34h40l16 28M474 166l16 34l24-34M490 200h-38M514 166l-5-18h14M474 166l-4-10" fill="none" stroke="#2b5fa5" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M474 150l24 18l-8 30" fill="none" stroke="#3b4a68" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M482 198h18v8h-18z" fill="#222"/>
+  <path d="M472 98h24l8 62h-42z" fill="#f5c92c"/>
+  <path d="M488 110l16 28l14 8" fill="none" stroke="#dfb01b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M468 78q-10 24 4 32h18V72z" fill="#7a4a26"/><circle cx="486" cy="80" r="17" fill="#f2cdb0"/><path d="M468 82q-2-22 18-22t17 15q-16-4-24 2q-4 4-11 5z" fill="#7a4a26"/>
+  <circle cx="494" cy="80" r="2.500" fill="#222"/><path d="M491 88q5 3 9-1" fill="none" stroke="#a5423a" stroke-width="2.500" stroke-linecap="round"/>
+  <!-- three ducks -->
+  <g transform="translate(-44 -38)"><g id="d"><path d="M262 344q4 20 28 20t30-26q-12 8-26 4q-8-12-10-16z" fill="#8a6a48"/><circle cx="270" cy="330" r="12" fill="#2f7a4a"/><path d="M260 328l-14 4l14 5z" fill="#f0a02c"/><circle cx="267" cy="327" r="2.200" fill="#fff"/></g>
+  <use href="#d" x="50" y="36"/><use href="#d" x="-12" y="68"/></g>
+  <!-- clouds -->
+  <g fill="#8d99a3"><path d="M40 44q0-24 28-22q12-22 38-12q26-8 34 14q24 2 22 20z"/><path d="M250 30q0-18 22-17q10-17 30-9q20-6 27 10q18 2 17 16z"/><path d="M500 50q0-24 28-22q12-22 38-12q26-8 34 14q24 2 22 20z"/></g>
+  <!-- rain -->
+  <g stroke="#3f6f99" stroke-width="3.500" stroke-linecap="round"><path d="M30 70l-7 20M110 62l-7 20M200 40l-7 20M280 46l-7 20M370 30l-7 20M440 20l-7 20M540 70l-7 20M610 62l-7 20M40 150l-7 20M172 140l-7 20M290 150l-7 20M402 120l-7 20M560 120l-7 20M620 160l-7 20M30 210l-7 20M560 260l-7 20M420 210l-7 20M280 210l-7 20"/><path d="M20 270l-7 20M290 300l-7 20M340 350l-7 20M180 380l-7 16M600 290l-7 20M50 350l-7 20M400 300l-7 20"/></g>
+</svg>

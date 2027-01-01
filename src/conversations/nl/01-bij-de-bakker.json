@@ -1,0 +1,47 @@
+{
+  "id": "nl-bij-de-bakker",
+  "language": "nl",
+  "title": "Bij de bakker",
+  "description": "Buy bread and something sweet",
+  "scene": "A Dutch bakery. The baker behind the counter serves the learner, who is a customer.",
+  "turns": [
+    {
+      "say": "Goedemorgen! Zegt u het maar.",
+      "translation": "Good morning! What can I get you?",
+      "goal": "Order bread or something else from the bakery.",
+      "example": "Goedemorgen! Een volkorenbrood, alstublieft.",
+      "wrong": "De bus komt over tien minuten."
+    },
+    {
+      "say": "Prima. Anders nog iets? De appeltaart is vandaag in de aanbieding.",
+      "translation": "Fine. Anything else? The apple pie is on offer today.",
+      "goal": "Order something else, or say no.",
+      "example": "Ja, doe ook maar twee krentenbollen."
+    },
+    {
+      "say": "Goed. Hebt u een klantenkaart?",
+      "translation": "Good. Do you have a loyalty card?",
+      "goal": "Say whether they have a loyalty card.",
+      "example": "Nee, die heb ik niet."
+    },
+    {
+      "say": "Oké. Wilt u er een tasje bij?",
+      "translation": "Okay. Would you like a bag with that?",
+      "goal": "Say whether they want a bag.",
+      "example": "Nee, dank u. Ik heb zelf een tas bij me."
+    },
+    {
+      "say": "Dat is dan zeven euro vijftig. Wilt u pinnen of contant betalen?",
+      "translation": "That will be seven euros fifty. Would you like to pay by card or in cash?",
+      "goal": "Say how they want to pay: by card or in cash.",
+      "example": "Pinnen, alstublieft.",
+      "wrong": "Ik woon op de tweede verdieping."
+    },
+    {
+      "say": "Dank u wel. Een fijne dag nog!",
+      "translation": "Thank you. Have a nice day!",
+      "goal": "Thank the baker, wish them a nice day too, or say goodbye.",
+      "example": "Dank u wel, u ook! Tot ziens."
+    }
+  ]
+}

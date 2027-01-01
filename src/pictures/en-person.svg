@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="0 0 480 400">
+  <rect width="480" height="400" fill="#dcecf5"/>
+  <rect y="340" width="480" height="60" fill="#b9d3a5"/>
+  <!-- umbrella -->
+  <path d="M322 92V262q0 14 13 14t13-14" fill="none" stroke="#6b5a3a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M222 128a100 92 0 0 1 200 0q-16-14-33 0q-17-14-34 0q-16-14-33 0q-17-14-34 0q-16-14-33 0q-17-14-33 0z" fill="#f6c445"/>
+  <path d="M322 36v-12" stroke="#6b5a3a" stroke-width="6" stroke-linecap="round"/>
+  <!-- long red hair behind -->
+  <path d="M146 110q-16 90-4 130h96q14-44-2-130z" fill="#c8402a"/>
+  <!-- legs and boots -->
+  <path d="M164 290h24v56h-24zM194 290h24v56h-24z" fill="#2f4468"/>
+  <path d="M162 326h28v36h-40q0-14 12-16zM192 326h28v20q12 2 12 16h-40z" fill="#7a4a26"/>
+  <!-- coat -->
+  <path d="M160 178h62l22 124H138z" fill="#3f8f57"/>
+  <path d="M191 182v120" stroke="#2c6b3f" stroke-width="3"/>
+  <g fill="#2c6b3f"><circle cx="200" cy="208" r="4"/><circle cx="200" cy="234" r="4"/><circle cx="200" cy="260" r="4"/></g>
+  <!-- arms -->
+  <path d="M164 190q-26 40-22 78" fill="none" stroke="#37804d" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="142" cy="282" r="10" fill="#f3cdb0"/>
+  <path d="M218 190q34 44 86 32" fill="none" stroke="#37804d" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="320" cy="218" r="11" fill="#f3cdb0"/>
+  <!-- head -->
+  <rect x="181" y="156" width="20" height="26" fill="#eabf9f"/>
+  <ellipse cx="191" cy="128" rx="36" ry="40" fill="#f3cdb0"/>
+  <path d="M155 128q-4-34 36-36q40 2 36 36q-8-22-36-24q-28 2-36 24z" fill="#c8402a"/>
+  <path d="M156 122q-10 40-4 96q-18-50-6-106zM226 122q10 40 4 96q18-50 6-106z" fill="#c8402a"/>
+  <!-- hat -->
+  <path d="M154 100q0-46 37-46t37 46z" fill="#3c6fc4"/>
+  <rect x="142" y="94" width="98" height="12" rx="6" fill="#2d57a0"/>
+  <!-- face -->
+  <circle cx="178" cy="126" r="4" fill="#2b2b2b"/><circle cx="204" cy="126" r="4" fill="#2b2b2b"/>
+  <path d="M174 142q17 18 34 0z" fill="#fff" stroke="#a5423a" stroke-width="3" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,46 @@
+{
+  "id": "en-what-do-you-see",
+  "language": "en",
+  "title": "What do you see?",
+  "description": "Describe the park in the picture",
+  "scene": "A friend and the learner look at a picture of a park. The friend asks questions about it.",
+  "picture": {
+    "file": "en-scene.svg",
+    "alt": "Drawing of a park",
+    "description": "A park on a sunny day. The sun is shining in a blue sky. A boy in a red shirt is flying a red kite. A brown dog is sleeping under a big green tree. Two people, a man and a woman, are sitting on a bench."
+  },
+  "turns": [
+    {
+      "say": "Look at this picture. What do you see?",
+      "goal": "Name something in the picture.",
+      "example": "I see a park with a big tree.",
+      "wrong": "I see two cats on a roof."
+    },
+    {
+      "say": "Good. What is the boy doing?",
+      "goal": "Say what the boy is doing.",
+      "example": "He is flying a red kite."
+    },
+    {
+      "say": "And where is the dog?",
+      "goal": "Say where the dog is.",
+      "example": "The dog is under the tree.",
+      "wrong": "The dog is swimming in the water."
+    },
+    {
+      "say": "How many people are sitting on the bench?",
+      "goal": "Say how many people are on the bench.",
+      "example": "Two people are sitting on the bench."
+    },
+    {
+      "say": "What is the weather like?",
+      "goal": "Describe the weather in the picture.",
+      "example": "It's sunny."
+    },
+    {
+      "say": "Would you like to be in this park? Why, or why not?",
+      "goal": "Say whether they would like to be there, and why.",
+      "example": "Yes, because it looks nice and quiet."
+    }
+  ]
+}

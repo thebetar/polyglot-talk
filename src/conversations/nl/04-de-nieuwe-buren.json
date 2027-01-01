@@ -1,0 +1,53 @@
+{
+  "id": "nl-de-nieuwe-buren",
+  "language": "nl",
+  "title": "De nieuwe buren",
+  "description": "Meet your neighbour in your new street",
+  "scene": "In front of a house. Sanne lives next door and talks to the learner, who has just moved in.",
+  "turns": [
+    {
+      "say": "Hoi! Ik ben Sanne, ik woon hiernaast. Hoe heet jij?",
+      "translation": "Hi! I'm Sanne, I live next door. What's your name?",
+      "goal": "Say their name or introduce themselves.",
+      "example": "Hoi Sanne! Ik ben Mark."
+    },
+    {
+      "say": "Leuk je te ontmoeten! Wanneer ben je hier komen wonen?",
+      "translation": "Nice to meet you! When did you move here?",
+      "goal": "Say when they moved in.",
+      "example": "Vorige week zaterdag.",
+      "wrong": "Met kaas en tomaat, graag."
+    },
+    {
+      "say": "Ah, oké. En waar woonde je hiervoor?",
+      "translation": "Ah, okay. And where did you live before this?",
+      "goal": "Say where they lived before.",
+      "example": "Ik woonde in een klein dorp bij Utrecht."
+    },
+    {
+      "say": "Aha. Woon je hier alleen of met anderen?",
+      "translation": "I see. Do you live here alone or with others?",
+      "goal": "Say whether they live alone or with whom.",
+      "example": "Ik woon hier met mijn vriendin en onze kat."
+    },
+    {
+      "say": "Oké. Wat vind je tot nu toe van de buurt?",
+      "translation": "Okay. What do you think of the neighbourhood so far?",
+      "goal": "Give an opinion about the neighbourhood.",
+      "example": "Ik vind het een rustige en mooie buurt.",
+      "wrong": "Het kost drie euro per kilo."
+    },
+    {
+      "say": "Ik snap het. Heb je zin om zaterdag een kopje koffie te komen drinken?",
+      "translation": "I get it. Would you like to come over for a cup of coffee on Saturday?",
+      "goal": "Accept or refuse the invitation.",
+      "example": "Ja, leuk! Hoe laat zal ik komen?"
+    },
+    {
+      "say": "Ik ben de hele dag thuis, dus je kunt altijd aanbellen. Tot snel!",
+      "translation": "I'm home all day, so you can always ring the bell. See you soon!",
+      "goal": "Thank Sanne or say goodbye.",
+      "example": "Dank je wel! Tot snel!"
+    }
+  ]
+}

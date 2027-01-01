@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#f4e6c8"/>
+  <rect y="320" width="640" height="80" fill="#c99d6b"/>
+  <!-- window with snow -->
+  <rect x="44" y="40" width="170" height="140" fill="#fff"/>
+  <rect x="54" y="50" width="150" height="120" fill="#7f9cc0"/>
+  <path d="M54 150q40-18 80-4t70-4v28H54z" fill="#fff"/>
+  <path d="M150 146l16-44l16 44z" fill="#3c6b56"/><path d="M158 124l8-22l8 22z" fill="#fff"/>
+  <g fill="#fff"><circle cx="70" cy="66" r="5"/><circle cx="94" cy="84" r="5"/><circle cx="120" cy="64" r="5"/><circle cx="146" cy="82" r="5"/><circle cx="188" cy="64" r="5"/><circle cx="74" cy="106" r="5"/><circle cx="104" cy="120" r="5"/><circle cx="140" cy="112" r="5"/><circle cx="192" cy="98" r="5"/><circle cx="168" cy="72" r="5"/></g>
+  <path d="M129 46v128M50 110h158" stroke="#fff" stroke-width="7"/><path d="M36 180h186v10H36z" fill="#dcc79d"/>
+  <!-- shelf -->
+  <path d="M470 90h140v9H470z" fill="#8f6238"/><path d="M484 62h22v28h-22z" fill="#5d9a8a"/><path d="M516 54h20v36h-20z" fill="#d98b4a"/><path d="M548 66h34v24h-34z" fill="#c9605a"/>
+  <!-- stove with pot -->
+  <rect x="460" y="226" width="150" height="130" rx="6" fill="#f7f7f5" stroke="#9b9b98" stroke-width="3"/>
+  <rect x="480" y="268" width="110" height="66" rx="6" fill="#3b3f46"/><path d="M484 252h102" stroke="#9b9b98" stroke-width="5" stroke-linecap="round"/>
+  <path d="M484 218h100v8H484z" fill="#3b3f46"/>
+  <path d="M478 166h110v52H478z" fill="#5b7fa8"/><path d="M478 180h-14v12h14M588 180h14v12h-14" fill="none" stroke="#3f5f84" stroke-width="6"/>
+  <ellipse cx="533" cy="166" rx="55" ry="11" fill="#3f5f84"/><ellipse cx="533" cy="166" rx="46" ry="7.500" fill="#e07a34"/>
+  <path d="M540 146q-9-10 0-20t0-20M564 148q-9-10 0-20t0-20" fill="none" stroke="#a7a197" stroke-width="5" stroke-linecap="round"/>
+  <!-- man cooking -->
+  <path d="M376 262h24v92h-24zM406 262h24v92h-24z" fill="#3a4a66"/><path d="M370 352h32v12h-32zM406 352h34v12h-34z" fill="#3b2a20"/>
+  <path d="M370 140h64v128h-64z" fill="#4f8f86"/>
+  <path d="M388 150h46v134h-46z" fill="#fff" stroke="#c9c9c4" stroke-width="2"/><path d="M392 150q8-18 18-18M430 150q-4-14-14-18M388 206h-18" fill="none" stroke="#dededa" stroke-width="5"/>
+  <path d="M512 164l-26-44" stroke="#8f6238" stroke-width="7" stroke-linecap="round"/>
+  <path d="M404 158q28 34 74-24" fill="none" stroke="#437d75" stroke-width="20" stroke-linecap="round"/><circle cx="488" cy="124" r="11" fill="#eebf9b"/>
+  <rect x="394" y="112" width="20" height="30" fill="#d9a882"/>
+  <circle cx="406" cy="92" r="32" fill="#eebf9b"/><path d="M374 98q-8-44 32-44q34 0 34 30q-30-8-44 0q-4 14-10 14t-12 0z" fill="#5a3a20"/>
+  <circle cx="414" cy="92" r="3.500" fill="#222"/><circle cx="430" cy="92" r="3.500" fill="#222"/><path d="M414 106q9 7 16-1" fill="none" stroke="#a5423a" stroke-width="3" stroke-linecap="round"/>
+  <!-- chair with sleeping black cat -->
+  <path d="M262 216v150M334 290v76M262 290h76" stroke="#8a5a2c" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M334 276q22 10 10 32" fill="none" stroke="#1d1c20" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="308" cy="266" rx="34" ry="20" fill="#1d1c20"/><circle cx="286" cy="264" r="16" fill="#1d1c20"/><path d="M272 256l2-18l12 10zM290 248l12-9l0 17z" fill="#1d1c20"/>
+  <path d="M276 265q4 4 8 0M288 265q4 4 8 0" fill="none" stroke="#f0e7c0" stroke-width="2.500" stroke-linecap="round"/><path d="M284 272l3 3l3-3z" fill="#e58b94"/>
+  <g fill="none" stroke="#6a6257" stroke-width="3.500" stroke-linejoin="round"><path d="M296 222h10l-10 12h10"/><path d="M314 200h14l-14 16h14"/></g>
+  <!-- table with bread and three apples -->
+  <path d="M20 262h216v14H20z" fill="#a46c38"/><path d="M34 276h14v96H34zM208 276h14v96h-14z" fill="#8a5a2c"/>
+  <path d="M36 262q-8-38 32-40h24q38 2 30 40z" fill="#c98441"/><path d="M58 228l10 16M78 224l10 18M98 226l8 16" stroke="#f0cf94" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#d3302f"><circle cx="146" cy="249" r="14"/><circle cx="176" cy="249" r="14"/><circle cx="206" cy="249" r="14"/></g>
+  <g fill="none" stroke="#5d3c1c" stroke-width="3" stroke-linecap="round"><path d="M146 237q0-8 4-10M176 237q0-8 4-10M206 237q0-8 4-10"/></g>
+</svg>

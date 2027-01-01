@@ -1,0 +1,53 @@
+{
+  "id": "pl-w-sklepie-z-ubraniami",
+  "language": "pl",
+  "title": "W sklepie z ubraniami",
+  "description": "Look for clothes and try something on",
+  "scene": "A clothing store in Poland. The shop assistant talks to the learner, who is a customer.",
+  "turns": [
+    {
+      "say": "Dzień dobry! W czym mogę pomóc?",
+      "translation": "Good morning! How can I help you?",
+      "goal": "Say what they are looking for, or that they are just looking.",
+      "example": "Dzień dobry! Szukam ciepłego swetra."
+    },
+    {
+      "say": "Oczywiście. Jaki rozmiar będzie dobry?",
+      "translation": "Of course. What size would be right?",
+      "goal": "Say which size they need.",
+      "example": "Zwykle noszę rozmiar M.",
+      "wrong": "Niebieski, proszę."
+    },
+    {
+      "say": "Dobrze. A jaki kolor?",
+      "translation": "All right. And what colour?",
+      "goal": "Say which colour they want.",
+      "example": "Najlepiej granatowy albo szary.",
+      "wrong": "Autobusem numer pięć."
+    },
+    {
+      "say": "Mam tu coś takiego. Przymierzalnia jest po lewej stronie. Może warto przymierzyć?",
+      "translation": "I have something like that here. The fitting room is on the left. Maybe it is worth trying on?",
+      "goal": "Say whether they want to try it on.",
+      "example": "Tak, chętnie przymierzę."
+    },
+    {
+      "say": "Dobrze. I jak, podoba się?",
+      "translation": "All right. So, do you like it?",
+      "goal": "Say whether they like the clothes.",
+      "example": "Tak, jest bardzo ładny, ale trochę za duży."
+    },
+    {
+      "say": "Rozumiem. Cena to sto dwadzieścia złotych. Zapakować?",
+      "translation": "I see. The price is one hundred and twenty zlotys. Shall I pack it?",
+      "goal": "Say whether they want to buy it.",
+      "example": "Nie, dziękuję. To dla mnie za drogo."
+    },
+    {
+      "say": "Jasne. Dziękuję i zapraszam ponownie!",
+      "translation": "Sure. Thank you and please come again!",
+      "goal": "Thank the shop assistant or say goodbye.",
+      "example": "Dziękuję za pomoc. Do widzenia!"
+    }
+  ]
+}

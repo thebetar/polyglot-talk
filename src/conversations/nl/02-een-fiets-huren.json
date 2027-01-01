@@ -1,0 +1,53 @@
+{
+  "id": "nl-een-fiets-huren",
+  "language": "nl",
+  "title": "Een fiets huren",
+  "description": "Rent a bicycle for a trip",
+  "scene": "A bicycle rental shop. The employee talks to the learner, who wants to rent a bicycle.",
+  "turns": [
+    {
+      "say": "Goedemiddag! Wat kan ik voor u doen?",
+      "translation": "Good afternoon! What can I do for you?",
+      "goal": "Say that they want to rent a bicycle, or ask about it.",
+      "example": "Goedemiddag! Ik wil graag een fiets huren."
+    },
+    {
+      "say": "Dat kan. Voor hoelang wilt u huren?",
+      "translation": "That is possible. How long would you like to rent for?",
+      "goal": "Say for how long they want to rent.",
+      "example": "Voor twee dagen, alstublieft.",
+      "wrong": "Mijn oma houdt van bloemen."
+    },
+    {
+      "say": "Prima. Wilt u een gewone fiets of een elektrische fiets?",
+      "translation": "Fine. Would you like a normal bike or an electric bike?",
+      "goal": "Choose a kind of bicycle.",
+      "example": "Een gewone fiets, alstublieft."
+    },
+    {
+      "say": "Goed. Hoe lang bent u ongeveer? Dan zet ik het zadel op de goede hoogte.",
+      "translation": "Good. About how tall are you? Then I will set the saddle to the right height.",
+      "goal": "Say how tall they are.",
+      "example": "Ik ben een meter tachtig.",
+      "wrong": "Het is vandaag erg druk in de stad."
+    },
+    {
+      "say": "Dank u. Waar wilt u naartoe fietsen?",
+      "translation": "Thank you. Where would you like to cycle to?",
+      "goal": "Say where they want to cycle, or that they do not know yet.",
+      "example": "Ik wil naar het strand fietsen."
+    },
+    {
+      "say": "Oké. Zet de fiets altijd goed op slot. Hebt u nog vragen?",
+      "translation": "Okay. Always lock the bike properly. Do you have any questions?",
+      "goal": "Ask a question about renting the bicycle, or say they have no questions.",
+      "example": "Ja, hoe laat moet de fiets terug zijn?"
+    },
+    {
+      "say": "We zijn open tot zes uur. Veel plezier met fietsen!",
+      "translation": "We are open until six. Have fun cycling!",
+      "goal": "Thank the employee or say goodbye.",
+      "example": "Dank u wel! Tot straks."
+    }
+  ]
+}

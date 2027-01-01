@@ -1,0 +1,41 @@
+{
+  "id": "en-meeting-someone-new",
+  "language": "en",
+  "title": "Meeting someone new",
+  "description": "Get to know another guest at a party",
+  "scene": "A party at Daniel's house. Emma, another guest, talks to the learner. They have never met.",
+  "turns": [
+    {
+      "say": "Hi! I don't think we've met. I'm Emma. What's your name?",
+      "goal": "Say their name or introduce themselves.",
+      "example": "Hi Emma, I'm Peter. Nice to meet you."
+    },
+    {
+      "say": "Nice to meet you! Where are you from?",
+      "goal": "Say where they are from.",
+      "example": "I'm from the Netherlands.",
+      "wrong": "At half past nine."
+    },
+    {
+      "say": "Oh, interesting! What do you do for work?",
+      "goal": "Say what work they do, or that they study or do not work.",
+      "example": "I'm still a student, but I also work in a shop."
+    },
+    {
+      "say": "I see. I'm a nurse at the hospital. This is my first party here. How do you know Daniel?",
+      "goal": "Say how they know Daniel.",
+      "example": "We work together."
+    },
+    {
+      "say": "Ah, okay. I'm going to get a drink. Would you like one too?",
+      "goal": "Accept or refuse a drink.",
+      "example": "Yes, please. Some orange juice would be great.",
+      "wrong": "My car is very old."
+    },
+    {
+      "say": "All right! It was nice talking to you. See you later!",
+      "goal": "Say goodbye or something friendly.",
+      "example": "Nice talking to you too. See you later!"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "nl-plannen-voor-het-weekend",
+  "language": "nl",
+  "title": "Plannen voor het weekend",
+  "description": "Talk about your weekend with a colleague",
+  "scene": "Two colleagues talk on Friday afternoon.",
+  "turns": [
+    {
+      "say": "Hé, het is bijna weekend! Heb je al plannen?",
+      "translation": "Hey, it's almost the weekend! Do you have any plans yet?",
+      "goal": "Say what they are going to do, or that they have no plans.",
+      "example": "Ja, ik ga zaterdag naar de markt."
+    },
+    {
+      "say": "Oké. Ik ga zaterdag klussen in huis. Slaap jij uit in het weekend?",
+      "translation": "Okay. I'm going to do some jobs around the house on Saturday. Do you sleep in at the weekend?",
+      "goal": "Say whether they sleep in at the weekend.",
+      "example": "Ja, meestal tot een uur of tien."
+    },
+    {
+      "say": "Ik snap het. Zondag gaan we met een paar collega's wandelen in het bos. Heb je zin om mee te gaan?",
+      "translation": "I get it. On Sunday a few of us from work are going for a walk in the woods. Would you like to come along?",
+      "goal": "Accept or refuse the invitation.",
+      "example": "Leuk! Hoe laat beginnen jullie?",
+      "wrong": "De soep is te zout."
+    },
+    {
+      "say": "We beginnen om elf uur. Ga je in het weekend weleens uit eten?",
+      "translation": "We start at eleven. Do you ever eat out at the weekend?",
+      "goal": "Say whether they ever eat out at the weekend.",
+      "example": "Soms, maar meestal kook ik thuis."
+    },
+    {
+      "say": "Oké. En wat doe je als het de hele dag regent?",
+      "translation": "Okay. And what do you do when it rains all day?",
+      "goal": "Say what they do on a rainy day.",
+      "example": "Dan lees ik een boek op de bank.",
+      "wrong": "Mijn oom heeft een grote vrachtwagen."
+    },
+    {
+      "say": "Oké. Tot maandag dan, en fijn weekend alvast!",
+      "translation": "Okay. See you on Monday then, and have a nice weekend!",
+      "goal": "Wish them a good weekend too, or say goodbye.",
+      "example": "Dank je, jij ook!"
+    }
+  ]
+}

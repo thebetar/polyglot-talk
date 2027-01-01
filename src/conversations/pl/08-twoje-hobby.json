@@ -1,0 +1,47 @@
+{
+  "id": "pl-twoje-hobby",
+  "language": "pl",
+  "title": "Twoje hobby",
+  "description": "Talk about what you do in your free time",
+  "scene": "Two people who are getting to know each other talk about their hobbies.",
+  "turns": [
+    {
+      "say": "Co lubisz robić w wolnym czasie?",
+      "translation": "What do you like to do in your free time?",
+      "goal": "Name something they like to do.",
+      "example": "Lubię jeździć na rowerze.",
+      "wrong": "Sklep jest zamknięty w niedzielę."
+    },
+    {
+      "say": "Fajnie! Jak często to robisz?",
+      "translation": "Cool! How often do you do that?",
+      "goal": "Say how often they do it.",
+      "example": "Dwa razy w tygodniu."
+    },
+    {
+      "say": "Rozumiem. A wolisz spędzać czas w domu czy na dworze?",
+      "translation": "I see. And do you prefer spending time at home or outdoors?",
+      "goal": "Say whether they prefer to be at home or outdoors.",
+      "example": "Wolę na dworze, zwłaszcza latem."
+    },
+    {
+      "say": "Jasne. A jakiej muzyki słuchasz?",
+      "translation": "Sure. And what music do you listen to?",
+      "goal": "Name music they listen to, or say they do not listen to music.",
+      "example": "Najczęściej słucham rocka.",
+      "wrong": "Kilogram kosztuje pięć złotych."
+    },
+    {
+      "say": "Ciekawe. Ja dużo czytam. A ty lubisz czytać książki?",
+      "translation": "Interesting. I read a lot. And do you like reading books?",
+      "goal": "Say whether they like reading, or what they like to read.",
+      "example": "Tak, najbardziej lubię kryminały."
+    },
+    {
+      "say": "Rozumiem. A czego chcesz się jeszcze nauczyć?",
+      "translation": "I see. And what else do you want to learn?",
+      "goal": "Say what they would like to learn, or say nothing.",
+      "example": "Chcę się nauczyć grać na gitarze."
+    }
+  ]
+}

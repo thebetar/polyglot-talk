@@ -1,0 +1,47 @@
+{
+  "id": "nl-bij-de-huisarts",
+  "language": "nl",
+  "title": "Bij de huisarts",
+  "description": "Tell the doctor what is wrong",
+  "scene": "The office of a Dutch family doctor. The doctor talks to the learner, who is the patient.",
+  "turns": [
+    {
+      "say": "Goedemorgen, gaat u zitten. Wat kan ik voor u doen?",
+      "translation": "Good morning, please sit down. What can I do for you?",
+      "goal": "Say what is wrong with their health.",
+      "example": "Goedemorgen, dokter. Ik heb keelpijn.",
+      "wrong": "Ik wil graag twee kaartjes voor de film."
+    },
+    {
+      "say": "Dat is vervelend. Hoelang hebt u daar al last van?",
+      "translation": "That is annoying. How long has it been bothering you?",
+      "goal": "Say how long they have had the problem.",
+      "example": "Sinds maandag."
+    },
+    {
+      "say": "Ik begrijp het. Hebt u ook koorts?",
+      "translation": "I understand. Do you also have a fever?",
+      "goal": "Say whether they have a fever.",
+      "example": "Ja, een beetje. Gisteren had ik 38 graden."
+    },
+    {
+      "say": "Oké. Bent u ergens allergisch voor?",
+      "translation": "Okay. Are you allergic to anything?",
+      "goal": "Say whether they have an allergy.",
+      "example": "Nee, voor zover ik weet niet."
+    },
+    {
+      "say": "Goed. U moet veel drinken en rustig aan doen. Lukt dat, denkt u?",
+      "translation": "Good. You need to drink a lot and take it easy. Will you manage that, do you think?",
+      "goal": "Say whether they can rest and drink a lot.",
+      "example": "Ja, ik blijf een paar dagen thuis.",
+      "wrong": "De trein naar Utrecht is blauw."
+    },
+    {
+      "say": "Bel ons gerust als het niet beter gaat. Beterschap!",
+      "translation": "Feel free to call us if it does not get better. Get well soon!",
+      "goal": "Thank the doctor or say goodbye.",
+      "example": "Dank u wel, dokter. Tot ziens."
+    }
+  ]
+}

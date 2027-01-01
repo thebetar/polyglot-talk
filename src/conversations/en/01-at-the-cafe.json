@@ -1,0 +1,41 @@
+{
+  "id": "en-at-the-cafe",
+  "language": "en",
+  "title": "At the café",
+  "description": "Order something to drink and eat",
+  "scene": "A café. The barista serves the learner, who is a customer.",
+  "turns": [
+    {
+      "say": "Good morning! What can I get you?",
+      "goal": "Order something to drink or eat.",
+      "example": "Good morning! A cappuccino, please.",
+      "wrong": "It takes ten minutes by bus."
+    },
+    {
+      "say": "Of course. Is that for here or to take away?",
+      "goal": "Say whether it is for here or to take away.",
+      "example": "For here, please."
+    },
+    {
+      "say": "Okay. Would you like anything else? The apple cake is fresh today.",
+      "goal": "Order something else, or say no.",
+      "example": "Yes, a piece of apple cake, please."
+    },
+    {
+      "say": "All right. How would you like to pay?",
+      "goal": "Say how they want to pay, for example by card or in cash.",
+      "example": "By card, please.",
+      "wrong": "My sister has two children."
+    },
+    {
+      "say": "Thank you. What name can I put on the order?",
+      "goal": "Give a name for the order.",
+      "example": "My name is Tom."
+    },
+    {
+      "say": "Thanks. We'll call you when it's ready. Have a nice day!",
+      "goal": "Thank the barista or say goodbye.",
+      "example": "Thank you! You too."
+    }
+  ]
+}

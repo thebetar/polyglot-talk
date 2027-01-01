@@ -1,0 +1,53 @@
+{
+  "id": "pl-w-aptece",
+  "language": "pl",
+  "title": "W aptece",
+  "description": "Get something for your health problem",
+  "scene": "A Polish pharmacy. The pharmacist talks to the learner, who is a customer.",
+  "turns": [
+    {
+      "say": "Dzień dobry, w czym mogę pomóc?",
+      "translation": "Good morning, how can I help you?",
+      "goal": "Say what health problem they have, or ask for medicine.",
+      "example": "Dzień dobry! Potrzebuję czegoś na ból gardła.",
+      "wrong": "Poproszę dwa bilety do kina."
+    },
+    {
+      "say": "Rozumiem. Od kiedy to trwa?",
+      "translation": "I see. How long has this been going on?",
+      "goal": "Say how long they have had the problem.",
+      "example": "Od dwóch dni."
+    },
+    {
+      "say": "Dobrze. Czy jest też gorączka albo kaszel?",
+      "translation": "All right. Is there also a fever or a cough?",
+      "goal": "Say whether they have a fever or a cough.",
+      "example": "Nie mam gorączki, ale trochę kaszlę."
+    },
+    {
+      "say": "Rozumiem. Czy są uczulenia na jakieś leki?",
+      "translation": "I see. Are there any allergies to medicines?",
+      "goal": "Say whether they are allergic to any medicine.",
+      "example": "Nie, nie mam uczulenia na żadne leki."
+    },
+    {
+      "say": "Dobrze. Te tabletki powinny pomóc. Proszę brać jedną rano i jedną wieczorem. Czy wszystko jest jasne?",
+      "translation": "All right. These tablets should help. Please take one in the morning and one in the evening. Is everything clear?",
+      "goal": "Say whether they understand how to take the tablets, or ask a question about it.",
+      "example": "Tak, jedna rano i jedna wieczorem.",
+      "wrong": "Mój samochód jest czerwony."
+    },
+    {
+      "say": "To będzie dwadzieścia złotych. Czy podać coś jeszcze?",
+      "translation": "That will be twenty zlotys. Would you like anything else?",
+      "goal": "Ask for something else, or say no.",
+      "example": "Nie, dziękuję. To wszystko."
+    },
+    {
+      "say": "Dobrze, dziękuję. Życzę dużo zdrowia!",
+      "translation": "All right, thank you. I wish you good health!",
+      "goal": "Thank the pharmacist or say goodbye.",
+      "example": "Dziękuję bardzo! Do widzenia."
+    }
+  ]
+}

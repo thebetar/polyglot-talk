@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="0 0 480 400">
+  <rect width="480" height="400" fill="#e4eef3"/>
+  <rect y="340" width="480" height="60" fill="#c9cdd1"/>
+  <!-- legs and shoes -->
+  <path d="M164 300h20v52h-20zM198 300h20v52h-20z" fill="#d9b79c"/>
+  <path d="M158 346h28v16h-38q0-12 10-16zM196 346h28q10 4 10 16h-38z" fill="#1f1f22"/>
+  <!-- coat -->
+  <path d="M158 166h66l24 146H134z" fill="#c9302f"/>
+  <path d="M191 170v142" stroke="#971f20" stroke-width="3"/>
+  <g fill="#971f20"><circle cx="201" cy="220" r="5"/><circle cx="201" cy="248" r="5"/><circle cx="201" cy="276" r="5"/></g>
+  <!-- arm with the lead -->
+  <path d="M220 182q32 34 42 66" fill="none" stroke="#b52a2a" stroke-width="24" stroke-linecap="round"/>
+  <path d="M268 262q30 50 74 26" fill="none" stroke="#4a4a52" stroke-width="4"/>
+  <circle cx="266" cy="262" r="11" fill="#f0cdb4"/>
+  <!-- arm with the handbag -->
+  <path d="M162 182q-32 34-38 62" fill="none" stroke="#b52a2a" stroke-width="24" stroke-linecap="round"/>
+  <path d="M100 280q0-30 20-30t20 30" fill="none" stroke="#5f3a1c" stroke-width="6"/>
+  <rect x="84" y="276" width="72" height="48" rx="8" fill="#85542b"/>
+  <path d="M84 292h72" stroke="#5f3a1c" stroke-width="3"/><circle cx="120" cy="293" r="5" fill="#e3b959"/>
+  <circle cx="120" cy="256" r="11" fill="#f0cdb4"/>
+  <!-- head, short grey hair -->
+  <circle cx="191" cy="98" r="48" fill="#b4b8bf"/>
+  <circle cx="150" cy="112" r="16" fill="#b4b8bf"/><circle cx="232" cy="112" r="16" fill="#b4b8bf"/>
+  <rect x="181" y="140" width="20" height="26" fill="#e2b99c"/>
+  <ellipse cx="191" cy="112" rx="34" ry="38" fill="#f0cdb4"/>
+  <path d="M156 104q2-34 35-34t35 34q-14-18-35-16t-35 16z" fill="#b4b8bf"/>
+  <!-- glasses and face -->
+  <g fill="#fff" fill-opacity=".6" stroke="#473c6b" stroke-width="4"><circle cx="177" cy="112" r="12"/><circle cx="205" cy="112" r="12"/></g>
+  <path d="M189 111h4" stroke="#473c6b" stroke-width="4"/>
+  <circle cx="177" cy="113" r="3.500" fill="#222"/><circle cx="205" cy="113" r="3.500" fill="#222"/>
+  <path d="M162 126q3 4 7 4M220 126q-3 4-7 4" fill="none" stroke="#d3a58a" stroke-width="2"/>
+  <path d="M180 134q11 8 22 0" fill="none" stroke="#a5423a" stroke-width="3" stroke-linecap="round"/>
+  <!-- green scarf -->
+  <path d="M156 156q35 24 70 0v18q-35 24-70 0z" fill="#3f9a56"/>
+  <path d="M200 176h22l6 50h-22z" fill="#36874b"/>
+  <!-- small white dog -->
+  <g stroke="#8d939b" stroke-width="2.500" fill="#fff" stroke-linejoin="round">
+    <path d="M412 306q18-16 10-32" fill="none" stroke-width="9"/><path d="M412 306q18-16 10-32" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M346 326v34h12v-34zM364 326v34h12v-34zM388 326v34h12v-34zM402 322v38h12v-38z"/>
+    <rect x="340" y="294" width="78" height="42" rx="20"/>
+    <circle cx="346" cy="284" r="24"/>
+    <path d="M356 262q18 2 14 30q-12 2-16-12z"/>
+    <ellipse cx="328" cy="292" rx="14" ry="10"/>
+  </g>
+  <circle cx="317" cy="289" r="5" fill="#222"/><circle cx="340" cy="278" r="3.500" fill="#222"/>
+  <path d="M334 306q14 8 30 0" fill="none" stroke="#3c6fc4" stroke-width="6"/>
+</svg>
