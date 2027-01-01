@@ -9,16 +9,16 @@ Requested on 2027-01-01: a local model writes the next line, the decision model 
 4. Good and not finished: the **writer** reacts to what the learner said and asks the next question. Meanwhile a bubble on the other person's side says "Writing…", "Aan het typen…" or "Pisze…".
 5. Good and finished: the writer gives one closing line, without a question, and the summary follows.
 
-Limits set by code, not by a model: at least 3 good replies before "finished" counts, unless the learner says goodbye or wants to stop (a second yes/no question); at most 10, then the writer closes.
+**Nemotron alone decides when a conversation is done.** For each item of `Done when` in the instructions file it answers "Has the learner ...?", plus "Did the learner say goodbye or want to stop?". All items yes, or goodbye: done. Items still open are passed to the writer, so the talk moves towards them. The only rule in code is a safety stop at 20 good replies, so that a conversation can never go on forever.
 
 ## Models
-- Judge: `nemotron-3.5-decision:8b` (Ollama lists it as 8.5B parameters) or `d1` (2.7B).
+- Judge: `nemotron-3.5-decision:8b` (Ollama lists it as 8.5B parameters). **The only one:** no model selection in the menu or the setup, and `d1` is removed everywhere, the eval included (decided on 2027-01-01).
 - Writer: `gemma4:e4b` (8.0B, 9.6 GB download, Apache 2.0), thinking off.
 
 The writer runs on the processor (`num_gpu: 0`), so both models stay loaded next to each other on a 6 GB graphics card. Measured on an i9-13900H with an RTX 4050: 2 to 5 s per line, 9 s extra the first time, about 9 GB of memory.
 
-## The writer's prompt
-Role and aim per conversation (new fields `role` and `aim` in the JSON), the language, level A1-A2, react first and then ask one question, at most two sentences and 20 words, never correct or translate, no emoji. Polish: do not assume the learner's gender. For picture conversations: the written description, and only ask about what is in it, never give the answer away.
+## The instructions file
+`src/writer/instructions.md` is the single place for what the writer does. It has the rules, a part per language, a part for pictures, and a brief per conversation: who the writer plays, the questions to ask (in correct language, to adapt), the facts, and `Done when`. Per request the app sends only the rules, that language, that one brief (without `Done when`), and for pictures the picture part with the written description. The app imports the file as text and a test checks that every conversation has a complete brief.
 
 Code checks each line before showing it: not empty, at most 2 to 3 sentences, no markup, not the same as an earlier line. Wrong: generate once more, then use the next scripted line.
 
