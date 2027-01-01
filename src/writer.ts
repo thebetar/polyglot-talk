@@ -63,9 +63,14 @@ export function parseInstructions(markdown: string): Instructions {
         questions.set(name.trim(), question);
       }
 
-      // "Done when" is for the judge: the writer hears what is still open. It gets
-      // "Goodbye" when it must close.
-      const goodbye = text.match(/^Goodbye: (.*)$/m)?.[1].trim() ?? '';
+      // "Done when" is for the judge: the writer hears what is still open. "Goodbye"
+      // is for the app.
+      const goodbye = text.match(/^Goodbye:(.*)$/m)?.[1].trim();
+
+      if (!goodbye) {
+        throw new Error(`instructions.md, ${id}: there is no "Goodbye".`);
+      }
+
       briefs.set(id, { goodbye, text: text.replace(/^(?:Goodbye|Done when):.*$/gm, '').trim(), doneWhen: [...questions.keys()], questions });
     }
   }
@@ -208,8 +213,14 @@ export class Writer {
     return this.write(history, directionNote(direction, this.questions, before), false, tidy);
   }
 
-  close(history: Said[], waiting: Waiting): Promise<string> {
-    return this.write(history, `(${waiting ? ANSWER[waiting] : 'Respond in a few words, without a question.'} Then say exactly this, and nothing more: "${this.goodbye}")`, true);
+  // The goodbye itself is fixed: with a free sentence before it, the model often
+  // plays the wrong person ("I pay with your card").
+  async close(history: Said[], waiting: Waiting): Promise<string> {
+    if (!waiting) {
+      return this.goodbye;
+    }
+
+    return this.write(history, `(${ANSWER[waiting]} Then say exactly this, and nothing more: "${this.goodbye}")`, true);
   }
 
   private start(): Message[] {

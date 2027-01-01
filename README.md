@@ -30,7 +30,7 @@ Your browser opens http://localhost:5173. If something is missing, a setup scree
 
 ## How it works
 
-Every conversation is free. The other person reacts to what you say, and it ends when everything is settled or when you say goodbye. Only the first line is the same every time.
+Every conversation is free. The other person reacts to what you say, and it ends when everything is settled or when you say goodbye. Only the first line and the goodbye are the same every time.
 
 | Model | Job |
 | --- | --- |
@@ -53,7 +53,7 @@ The first reply also got a tip in this test, "How much is a cup of tea?", althou
 
 **Can it be better?** After the next line is there, the writer looks for mistakes in your reply. The judge then compares the two: does this repair a real mistake, does it still mean the same, and is no mistake left? Only then you see it in grey under your reply, as "Better: ...". It is a tip: the reply still counts as good.
 
-**Is the conversation done?** Every conversation has a short list, such as "ordered something" and "said if they stay here or take it away". After each good reply the judge checks what you have done, and whether you asked something or did not understand. The writer always responds to that first. What is still open is only a direction. If a line only repeats the last question, the app removes that question; if a line breaks the rules, the writer gets a second try. When the list is done, or when you say goodbye, the writer closes the conversation.
+**Is the conversation done?** Every conversation has a short list, such as "ordered something" and "said if they stay here or take it away". After each good reply the judge checks what you have done, and whether you asked something or did not understand. The writer always responds to that first. What is still open is only a direction. If a line only repeats the last question, the app removes that question; if a line breaks the rules, the writer gets a second try. When the list is done, or when you say goodbye, the other person says a fixed goodbye. If you still wait for an answer, the writer gives that first.
 
 The questions and limits are in [src/judge.ts](src/judge.ts).
 

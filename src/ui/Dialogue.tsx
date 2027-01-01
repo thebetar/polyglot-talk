@@ -142,7 +142,7 @@ export function Dialogue(props: Props) {
       } else if (entry.kind === 'skipped') {
         setAnnounced({ verdict: 'Skipped.' });
       } else if (entry.verdict) {
-        setAnnounced({ verdict: verdictText(entry.verdict, language) });
+        setAnnounced({ verdict: verdictText(entry.verdict, conversation) });
 
         if (entry.verdict.result === 'retry') {
           queueMicrotask(() => input.select());
@@ -240,7 +240,7 @@ export function Dialogue(props: Props) {
       <Show when={conversation.picture}>{(picture) => <img class="picture" src={pictureUrl(picture().file)} alt={picture().alt} />}</Show>
 
       <div class="transcript" ref={transcript} tabindex="0" role="group" aria-label="Dialogue">
-        <For each={state().entries}>{(entry, i) => <EntryView entry={entry} tip={state().tips[i()]} language={language} />}</For>
+        <For each={state().entries}>{(entry, i) => <EntryView entry={entry} tip={state().tips[i()]} conversation={conversation} />}</For>
 
         <Show when={phase() === 'writing'}>
           <div class="theirs">
@@ -340,28 +340,29 @@ export function Dialogue(props: Props) {
 // Trying again does not help with these; the setup screen does.
 const needsSetup = (problem: unknown) => problem instanceof OllamaError && ['model-missing', 'too-old'].includes(problem.kind);
 
-function EntryView(props: { entry: Entry; tip?: string; language: Language }) {
+function EntryView(props: { entry: Entry; tip?: string; conversation: Conversation }) {
+  const { language } = props.conversation;
   const { entry } = props; // an entry never changes, a new one takes its place
 
   return (
     <Switch>
       <Match when={entry.kind === 'line'}>
-        <LineView line={entry.line} language={props.language} />
+        <LineView line={entry.line} language={language} />
       </Match>
       <Match when={entry.kind === 'reply' && entry}>
         {(reply) => (
           <div class="mine">
-            <p class="bubble" lang={props.language}>
+            <p class="bubble" lang={language}>
               {reply().text}
             </p>
             <Show when={reply().verdict} fallback={<p class="verdict">Checking…</p>}>
               {(verdict) => (
-                <p class={`verdict ${verdict().result}`}>{verdictText(verdict(), props.language)}</p>
+                <p class={`verdict ${verdict().result}`}>{verdictText(verdict(), props.conversation)}</p>
               )}
             </Show>
             <Show when={props.tip}>
               <p class="tip">
-                {TIP} <span lang={props.language}>{props.tip}</span>
+                {TIP} <span lang={language}>{props.tip}</span>
               </p>
             </Show>
           </div>
@@ -372,7 +373,7 @@ function EntryView(props: { entry: Entry; tip?: string; language: Language }) {
           Skipped.
           <Show when={entry.line.example}>
             {' '}
-            For example: <span lang={props.language}>{entry.line.example}</span>
+            For example: <span lang={language}>{entry.line.example}</span>
           </Show>
         </p>
       </Match>
@@ -462,7 +463,7 @@ function LineView(props: { line: Line; language: Language }) {
   );
 }
 
-function retryText(reason: RetryReason, language: Language): string {
+function retryText(reason: RetryReason, { language, picture }: Conversation): string {
   const name = LANGUAGE_NAMES[language];
 
   switch (reason) {
@@ -473,15 +474,15 @@ function retryText(reason: RetryReason, language: Language): string {
     case 'language':
       return `I think that is another language. Can you say it in ${name}?`;
     case 'fit':
-      return "I don't see how that answers it. Try it another way?";
+      return picture ? 'That does not seem to fit the picture. Take another look?' : "I don't see how that answers it. Try it another way?";
     case 'form':
       return "I don't quite understand. Try it more simply?";
   }
 }
 
-function verdictText(verdict: Verdict, language: Language): string {
+function verdictText(verdict: Verdict, conversation: Conversation): string {
   if (verdict.result === 'retry') {
-    return retryText(verdict.reason, language);
+    return retryText(verdict.reason, conversation);
   }
 
   // Also with a mistake in it: then a tip follows. Not "Correct!", because the

@@ -56,9 +56,11 @@ describe('the instructions file', () => {
 
   it('says what is missing when it is broken', () => {
     expect(() => parseInstructions('## Rules\n\nx')).toThrow(/no part "Picture"/);
-    const brief = (items: string) => `## Conversation: en-x\n\nTopics: What? | Where? (only for bread)\nDone when: ${items}`;
+    const brief = (items: string) => `## Conversation: en-x\n\nTopics: What? | Where? (only for bread)\nGoodbye: Bye!\nDone when: ${items}`;
     expect(() => parseInstructions(brief('ordered something'))).toThrow(/en-x: "ordered something" needs the number/);
     expect(() => parseInstructions(brief('ordered something (3)'))).toThrow(/needs the number/);
+    expect(() => parseInstructions(brief('ordered something (1)').replace('Goodbye: Bye!\n', ''))).toThrow(/en-x: there is no "Goodbye"/);
+    expect(() => parseInstructions(brief('ordered something (1)').replace('Bye!', ''))).toThrow(/there is no "Goodbye"/);
   });
 
   it('links each item of "Done when" to its question', () => {
@@ -123,7 +125,7 @@ describe('Writer', () => {
     await turn({ open: [WHERE], stalled: 1, waiting: 'question' });
     await turn(toDo(WHERE)); // skipped, and the first try was empty
     talk.push({ who: 'learner', text: 'Na wynos.' });
-    await talker.close(talk, null);
+    await talker.close(talk, 'question');
 
     const requests = asked.map(({ messages }) => messages);
     expect(requests).toHaveLength(6);
@@ -163,9 +165,15 @@ describe('Writer', () => {
   });
 
   it('closes without a question', async () => {
-    const { asked, fetch } = fakeModel('Dziękuję! Coś jeszcze?', 'Dziękuję, miłego dnia!');
+    const { asked, fetch } = fakeModel('O szóstej. Coś jeszcze?', 'O szóstej. Miłego dnia!');
+    expect(await writer(cafe, fetch).close(history, 'question')).toBe('O szóstej. Miłego dnia!');
+    expect(asked).toHaveLength(2);
+  });
+
+  it('says the goodbye itself when nobody waits for an answer', async () => {
+    const { asked, fetch } = fakeModel();
     expect(await writer(cafe, fetch).close(history, null)).toBe('Dziękuję, miłego dnia!');
-    expect(asked[0].messages.at(-1)!.content).toBe('Poproszę kawę.\n\n(Respond in a few words, without a question. Then say exactly this, and nothing more: "Dziękuję, miłego dnia!")');
+    expect(asked).toHaveLength(0);
   });
 
   it('closes with an answer to who waits for one', async () => {
