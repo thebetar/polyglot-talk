@@ -15,6 +15,7 @@ const LANGUAGES: Record<Language, { choice: string; name: string }> = {
 // Tuned on labelled replies (see README). Change them only with `npm run eval`.
 export const THRESHOLDS = {
   fits: 0.5, // at least this probability that the reply makes sense here
+  name: 0.5, // from this probability the reply is only a name, and a name is fine in every language
   form: 0.6, // at least this score (0 to 2) to be understandable
   correct: 1.5, // below this score the reply counts as "with mistakes"
 };
@@ -96,7 +97,22 @@ export function buildRequest(input: JudgeInput): DecisionRequest {
       lang: {
         type: 'choice',
         instructions: 'Which language is `learner_reply` written in?',
-        criteria: { english: 'English', dutch: 'Dutch', polish: 'Polish', other: 'Another language or random letters' },
+        criteria: {
+          english: 'English',
+          dutch: 'Dutch',
+          polish: 'Polish',
+          neutral: 'Only a name, a number, or a word that is the same in many languages',
+          other: 'Another language or random letters',
+        },
+      },
+      // `lang` alone is not enough: it calls "Katarzyna" in a Dutch dialogue Polish.
+      name: {
+        type: 'noul',
+        instructions: 'Is `learner_reply` only the name of a person, place or brand, and nothing else?',
+        criteria: {
+          true: 'Only a name, such as a first name or a city',
+          false: 'It has other words, such as a colour, a verb or a sentence',
+        },
       },
       form: {
         type: 'score',
@@ -110,21 +126,25 @@ export function buildRequest(input: JudgeInput): DecisionRequest {
 export interface Scores {
   fits: number;
   lang: string;
+  name: number;
   form: number;
 }
 
 export function readScores(answers: Record<string, Answer>): Scores {
-  const { fits, lang, form } = answers;
+  const { fits, lang, name, form } = answers;
 
-  if (fits?.type !== 'noul' || lang?.type !== 'choice' || form?.type !== 'score') {
+  if (fits?.type !== 'noul' || lang?.type !== 'choice' || name?.type !== 'noul' || form?.type !== 'score') {
     throw new OllamaError('failed', 'The model did not answer every question.', 'Try again, or choose another model in the menu.');
   }
 
-  return { fits: fits.noul, lang: lang.choice, form: form.score };
+  return { fits: fits.noul, lang: lang.choice, name: name.noul, form: form.score };
 }
 
 export function decide(scores: Scores, language: Language): Verdict {
-  if (scores.lang !== LANGUAGES[language].choice) {
+  // "Lars", "38" and "Netflix" are good replies in every language.
+  const rightLanguage = scores.lang === LANGUAGES[language].choice || scores.lang === 'neutral' || scores.name >= THRESHOLDS.name;
+
+  if (!rightLanguage) {
     return { result: 'retry', reason: 'language' };
   }
 

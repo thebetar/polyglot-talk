@@ -3,11 +3,12 @@ import { buildRequest, decide, judge, quickCheck, readScores, THRESHOLDS } from 
 import type { JudgeInput, Scores } from '../src/judge.ts';
 
 const input: JudgeInput = { language: 'nl', scene: 'A bakery.', say: 'Goedemorgen! Wat mag het zijn?', goal: 'Order bread.', reply: ' Een brood, graag. ' };
-const good: Scores = { fits: 0.9, lang: 'dutch', form: 1.9 };
+const good: Scores = { fits: 0.9, lang: 'dutch', name: 0, form: 1.9 };
 
 const answers = (s: Scores) => ({
   fits: { type: 'noul', noul: s.fits },
   lang: { type: 'choice', choice: s.lang, probabilities: {} },
+  name: { type: 'noul', noul: s.name },
   form: { type: 'score', score: s.form },
 });
 
@@ -36,7 +37,7 @@ describe('buildRequest', () => {
   it('sends the scene, the line, the goal and the trimmed reply', () => {
     const request = buildRequest(input);
     expect(request.state).toEqual({ scene: 'A bakery.', they_said: input.say, goal: 'Order bread.', learner_reply: 'Een brood, graag.' });
-    expect(Object.entries(request.questions).map(([key, q]) => [key, q.type])).toEqual([['fits', 'noul'], ['lang', 'choice'], ['form', 'score']]);
+    expect(Object.entries(request.questions).map(([key, q]) => [key, q.type])).toEqual([['fits', 'noul'], ['lang', 'choice'], ['name', 'noul'], ['form', 'score']]);
     expect(request.questions.form.instructions).toContain('Dutch');
   });
 
@@ -53,6 +54,14 @@ describe('decide', () => {
     ['good', {}, { result: 'good' }],
     ['with mistakes', { form: 1 }, { result: 'mistakes' }],
     ['wrong language', { lang: 'english' }, { result: 'retry', reason: 'language' }],
+    // The three ways to pass the language check. "Lars" is a good answer to
+    // "Na jakie imię zapisać zamówienie?".
+    ['the right language', { lang: 'dutch', name: 0 }, { result: 'good' }],
+    ['a word that is in no language', { lang: 'neutral', name: 0 }, { result: 'good' }],
+    ['a name from another language', { lang: 'polish', name: 0.5 }, { result: 'good' }],
+    ['probably not a name', { lang: 'polish', name: 0.49 }, { result: 'retry', reason: 'language' }],
+    ['a name must still fit', { lang: 'neutral', name: 0.9, fits: 0.1 }, { result: 'retry', reason: 'fit' }],
+    ['a name must still be well formed', { lang: 'neutral', name: 0.9, form: 0.2 }, { result: 'retry', reason: 'form' }],
     ['does not fit', { fits: 0.2 }, { result: 'retry', reason: 'fit' }],
     ['not understandable', { form: 0.3 }, { result: 'retry', reason: 'form' }],
     ['wrong language comes first', { lang: 'other', fits: 0, form: 0 }, { result: 'retry', reason: 'language' }],

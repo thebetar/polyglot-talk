@@ -326,11 +326,11 @@ function retryText(reason: RetryReason, language: Language): string {
     case 'echo':
       return 'That only repeats the line. Give an answer to it.';
     case 'language':
-      return `That does not look like ${name}. Reply in ${name}.`;
+      return `I think that is another language. Can you say it in ${name}?`;
     case 'fit':
-      return 'That does not fit here. Try another reply.';
+      return "I don't see how that answers it. Try it another way?";
     case 'form':
-      return 'That is hard to understand. Try to say it more simply.';
+      return "I don't quite understand. Try it more simply?";
   }
 }
 
