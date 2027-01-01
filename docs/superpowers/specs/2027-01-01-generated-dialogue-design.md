@@ -1,6 +1,6 @@
 # Generated conversations: design
 
-> **Changed later:** the fixed lines and the model choice are gone. Every conversation is free, and both models (nemotron-3.5-decision:8b and gemma4:e4b) are required. The README describes the app as it is now.
+> **Changed later:** the fixed lines and the model choice are gone. Every conversation is free, and both models (nemotron-3.5-decision:8b and qwen3.5:9b, which took the place of gemma4:e4b) are required. The README describes the app as it is now.
 
 Requested on 2027-01-01: a local model writes the next line, the decision model decides when the conversation is done, models of at most 8B, and a "writing" message in the chosen language. This replaces "generated lines" under "Not in this version" in the first design.
 

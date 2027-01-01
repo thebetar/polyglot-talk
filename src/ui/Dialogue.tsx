@@ -5,13 +5,15 @@ import type { RetryReason, Verdict } from '../judge.ts';
 import { OllamaError, warmUp } from '../ollama.ts';
 import { historyOf, Session } from '../session.ts';
 import type { Entry, Line, SessionState } from '../session.ts';
+import { suggest } from '../tip.ts';
 import type { Conversation, Language } from '../types.ts';
 import { translateLine, Writer, writeExample } from '../writer.ts';
 import { ProblemText } from './Setup.tsx';
+import { typing, WAITING_WORDS } from './typing.ts';
 
 const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', nl: 'Dutch', pl: 'Polish' };
-const WRITING: Record<Language, string> = { en: 'Writing', nl: 'Aan het typen', pl: 'Pisze' };
-const SLOW_MS = { judge: 2500, writer: 7000 }; // after this long, the model is probably still loading
+const TIP = 'Better:';
+const SLOW_MS = { judge: 6000, writer: 14_000 }; // a normal answer takes less
 
 interface Props {
   conversation: Conversation;
@@ -35,23 +37,25 @@ export function Dialogue(props: Props) {
       judge: async (line, reply, signal) => (await judge({ language, scene, say: line.say, picture, reply }, { signal })).verdict,
       doneWhen: INSTRUCTIONS.briefs.get(id)?.doneWhen ?? [],
       progress: (history, open, signal) => checkProgress(scene, history, open, { signal }),
-      next: (history, open) => writer.next(history, open),
-      close: (history) => writer.close(history),
+      next: (history, direction) => writer.next(history, direction),
+      close: (history, waiting) => writer.close(history, waiting),
+      tip: (line, reply, mistake, signal) => suggest(language, line.say, reply, mistake, { signal }),
     },
     follow,
   );
   const [state, setState] = createSignal(session.state);
   const [warming, setWarming] = createSignal(false);
   const [warmUpError, setWarmUpError] = createSignal<unknown>(null);
+  const [writerReady, setWriterReady] = createSignal(false); // it is loaded and has read the instructions
   const [slow, setSlow] = createSignal(false);
   const [hint, setHint] = createSignal('');
   const [example, setExample] = createSignal<string | null>(null);
-  const [announced, setAnnounced] = createSignal<{ verdict?: string; line?: string }>({});
+  const [announced, setAnnounced] = createSignal<{ verdict?: string; line?: string; tip?: string }>({});
 
   const phase = () => state().phase;
   const finished = () => phase() === 'finished';
   const error = () => state().error ?? warmUpError();
-  const replies = () => state().counts.good + state().counts.mistakes;
+  const replies = () => state().counts.good;
 
   let input!: HTMLInputElement;
   let transcript!: HTMLDivElement;
@@ -61,7 +65,10 @@ export function Dialogue(props: Props) {
     setWarmUpError(null);
     setWarming(true);
     // Only a head start: when the writer fails, the first line says so.
-    writer.warmUp(session.state.line.say).catch(() => {});
+    writer
+      .warmUp(session.state.line.say)
+      .catch(() => {})
+      .finally(() => setWriterReady(true));
 
     try {
       await warmUp({ signal: leaving.signal });
@@ -100,7 +107,12 @@ export function Dialogue(props: Props) {
     if (slow() && waitingFor() === 'judge') {
       return 'Loading the model. The first time can take half a minute.';
     }
-    return slow() && waitingFor() === 'writer' ? 'This line takes a bit longer.' : hint();
+
+    if (slow() && waitingFor() === 'writer') {
+      return writerReady() ? 'This line takes a bit longer.' : 'The writer is still loading. Only the first line takes this long.';
+    }
+
+    return hint();
   };
 
   // Keep the newest line in view, also when a phone keyboard takes half the screen.
@@ -138,6 +150,12 @@ export function Dialogue(props: Props) {
           input.value = '';
           setExample(null);
         }
+      }
+    }
+
+    for (const [place, tip] of Object.entries(next.tips)) {
+      if (!(place in before.tips)) {
+        setAnnounced({ ...announced(), tip });
       }
     }
 
@@ -222,18 +240,11 @@ export function Dialogue(props: Props) {
       <Show when={conversation.picture}>{(picture) => <img class="picture" src={pictureUrl(picture().file)} alt={picture().alt} />}</Show>
 
       <div class="transcript" ref={transcript} tabindex="0" role="group" aria-label="Dialogue">
-        <For each={state().entries}>{(entry) => <EntryView entry={entry} language={language} />}</For>
+        <For each={state().entries}>{(entry, i) => <EntryView entry={entry} tip={state().tips[i()]} language={language} />}</For>
 
         <Show when={phase() === 'writing'}>
           <div class="theirs">
-            <p class="bubble writing" lang={language}>
-              {WRITING[language]}
-              <span class="dots" aria-hidden="true">
-                <span>.</span>
-                <span>.</span>
-                <span>.</span>
-              </span>
-            </p>
+            <WritingBubble language={language} />
           </div>
         </Show>
 
@@ -241,7 +252,7 @@ export function Dialogue(props: Props) {
           <div class="summary" ref={(element) => (summary = element)} tabindex="-1">
             <h2>Finished</h2>
             <p>{summaryText(state().counts)}</p>
-            <p class="note">The model checks whether a reply works, not every detail. It can miss grammar mistakes.</p>
+            <p class="note">The grey tips come from a small model. It misses some mistakes, and a tip can be wrong.</p>
             <div class="actions">
               <button type="button" class="primary" onClick={() => props.onAgain()}>
                 Again
@@ -274,7 +285,12 @@ export function Dialogue(props: Props) {
 
       <div class="visually-hidden" aria-live="polite">
         <p>{announced().verdict}</p>
-        <p lang={language}>{phase() === 'writing' ? `${WRITING[language]}…` : announced().line}</p>
+        <p>
+          <Show when={announced().tip}>
+            {TIP} <span lang={language}>{announced().tip}</span>
+          </Show>
+        </p>
+        <p lang={language}>{phase() === 'writing' ? `${WAITING_WORDS[language][0]}…` : announced().line}</p>
       </div>
 
       <Show when={!finished()}>
@@ -324,7 +340,7 @@ export function Dialogue(props: Props) {
 // Trying again does not help with these; the setup screen does.
 const needsSetup = (problem: unknown) => problem instanceof OllamaError && ['model-missing', 'too-old'].includes(problem.kind);
 
-function EntryView(props: { entry: Entry; language: Language }) {
+function EntryView(props: { entry: Entry; tip?: string; language: Language }) {
   const { entry } = props; // an entry never changes, a new one takes its place
 
   return (
@@ -340,14 +356,13 @@ function EntryView(props: { entry: Entry; language: Language }) {
             </p>
             <Show when={reply().verdict} fallback={<p class="verdict">Checking…</p>}>
               {(verdict) => (
-                <p class={`verdict ${verdict().result}`}>
-                  {verdictText(verdict(), props.language)}
-                  <Show when={verdict().result === 'mistakes' && entry.line.example}>
-                    {' '}
-                    For example: <span lang={props.language}>{entry.line.example}</span>
-                  </Show>
-                </p>
+                <p class={`verdict ${verdict().result}`}>{verdictText(verdict(), props.language)}</p>
               )}
+            </Show>
+            <Show when={props.tip}>
+              <p class="tip">
+                {TIP} <span lang={props.language}>{props.tip}</span>
+              </p>
             </Show>
           </div>
         )}
@@ -362,6 +377,47 @@ function EntryView(props: { entry: Entry; language: Language }) {
         </p>
       </Match>
     </Switch>
+  );
+}
+
+// Hidden for screen readers: they hear one constant text from the live region.
+function WritingBubble(props: { language: Language }) {
+  const constant = `${WAITING_WORDS[props.language][0]}…`;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const [text, setText] = createSignal(constant);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function start() {
+    clearTimeout(timer);
+
+    if (calm.matches) {
+      setText(constant);
+      return;
+    }
+
+    const frames = typing(props.language);
+    const step = () => {
+      const { text, ms } = frames.next().value;
+      setText(text);
+      timer = setTimeout(step, ms);
+    };
+    step();
+  }
+
+  onMount(() => {
+    start();
+    calm.addEventListener('change', start);
+  });
+  onCleanup(() => {
+    clearTimeout(timer);
+    calm.removeEventListener('change', start);
+  });
+
+  return (
+    <p class="bubble writing" lang={props.language} aria-hidden="true">
+      {text()}
+      <span class="caret" />
+    </p>
   );
 }
 
@@ -428,11 +484,11 @@ function verdictText(verdict: Verdict, language: Language): string {
     return retryText(verdict.reason, language);
   }
 
-  // Not "Correct!": the model misses many small grammar mistakes (see README).
-  return verdict.result === 'good' ? 'That works!' : 'Understandable, with mistakes.';
+  // Also with a mistake in it: then a tip follows. Not "Correct!", because the
+  // model misses some mistakes (see README).
+  return 'That works!';
 }
 
-function summaryText({ good, mistakes, skipped }: { good: number; mistakes: number; skipped: number }): string {
-  const parts = [`${good} went well`, mistakes ? `${mistakes} with mistakes` : '', skipped ? `${skipped} skipped` : ''];
-  return `${good + mistakes + skipped} lines: ${parts.filter(Boolean).join(', ')}.`;
+function summaryText({ good, skipped }: SessionState['counts']): string {
+  return `${good + skipped} lines: ${good} went well${skipped ? `, ${skipped} skipped` : ''}.`;
 }

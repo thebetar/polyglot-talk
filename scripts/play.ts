@@ -11,6 +11,7 @@ import { parseArgs } from 'node:util';
 import { checkProgress, judge } from '../src/judge.ts';
 import { OllamaError, warmUp } from '../src/ollama.ts';
 import { historyOf, Session } from '../src/session.ts';
+import { suggest } from '../src/tip.ts';
 import type { Conversation } from '../src/types.ts';
 import { lineProblem, Writer, writeExample } from '../src/writer.ts';
 import { readConversations, readInstructions } from './files.ts';
@@ -31,16 +32,18 @@ async function play(conversation: Conversation) {
     return line;
   };
 
+  let tip: Promise<string | null> = Promise.resolve(null);
   const session = new Session(conversation.opening, {
     judge: async (line, reply) => (await judge({ language, scene, say: line.say, picture: picture?.description, reply })).verdict,
     doneWhen: instructions.briefs.get(id)!.doneWhen,
     progress: async (history, open) => {
       const progress = await checkProgress(scene, history, open);
-      console.log(`        [done: ${progress.achieved.join('; ') || '-'}${progress.leaving ? ' | leaving' : ''}]`);
+      console.log(`        [done: ${progress.achieved.join('; ') || '-'}${progress.leaving ? ' | leaving' : ''}${progress.waiting ? ` | ${progress.waiting}` : ''}]`);
       return progress;
     },
-    next: (history, open) => timed(writer.next(history, open)),
-    close: (history) => timed(writer.close(history)),
+    next: (history, direction) => timed(writer.next(history, direction)),
+    close: (history, waiting) => timed(writer.close(history, waiting)),
+    tip: (line, reply, mistake, signal) => (tip = suggest(language, line.say, reply, mistake, { signal })),
   });
 
   console.log(`\n### ${id}\nThey:    ${session.state.line.say}`);
@@ -70,6 +73,13 @@ async function play(conversation: Conversation) {
 
     const last = session.state.entries.at(-1)!;
 
+    const better = await tip;
+    tip = Promise.resolve(null);
+
+    if (better) {
+      console.log(`        [better: ${better}]`);
+    }
+
     if (last.kind === 'line') {
       const problem = lineProblem(last.line.say, { language, earlier: [], close: false });
       console.log(`They:    ${last.line.say}${problem ? `   <-- ${problem}` : ''}`);
@@ -77,7 +87,7 @@ async function play(conversation: Conversation) {
   }
 
   const { phase, counts, error } = session.state;
-  notes.push(`${id}: ${phase}, ${counts.good + counts.mistakes} replies, ${rejected} rejected, ${counts.skipped} skipped${error ? `, ${error}` : ''}`);
+  notes.push(`${id}: ${phase}, ${counts.good} replies, ${rejected} rejected, ${counts.skipped} skipped${error ? `, ${error}` : ''}`);
 }
 
 try {

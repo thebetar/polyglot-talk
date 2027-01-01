@@ -5,8 +5,9 @@
 // looks what is still open, and the writer writes the next line, or a last one
 // when everything is done.
 
-import type { TalkProgress, Verdict } from './judge.ts';
+import type { TalkProgress, Verdict, Waiting } from './judge.ts';
 import type { Opening, Said } from './types.ts';
+import type { Direction } from './writer.ts';
 
 export type { Said } from './types.ts';
 
@@ -34,15 +35,17 @@ export interface SessionState {
   entries: Entry[];
   line: Line; // the one to reply to
   error: unknown; // why the last step failed; a failure is never a verdict
-  counts: { good: number; mistakes: number; skipped: number };
+  counts: { good: number; skipped: number };
+  tips: Record<number, string>; // a better way to say it, by the place of the reply in `entries`
 }
 
 export interface Partner {
   judge: (line: Line, reply: string, signal: AbortSignal) => Promise<Verdict>;
   doneWhen: string[];
   progress: (history: Said[], open: string[], signal: AbortSignal) => Promise<TalkProgress>;
-  next: (history: Said[], open: string[], signal: AbortSignal) => Promise<string>;
-  close: (history: Said[], signal: AbortSignal) => Promise<string>;
+  next: (history: Said[], direction: Direction, signal: AbortSignal) => Promise<string>;
+  close: (history: Said[], waiting: Waiting, signal: AbortSignal) => Promise<string>;
+  tip: (line: Line, reply: string, mistake: boolean, signal: AbortSignal) => Promise<string | null>; // null: nothing to show
 }
 
 // What was really said: rejected replies are not part of the conversation.
@@ -63,8 +66,12 @@ export class Session {
   private readonly onChange: (state: SessionState) => void;
   private readonly controller = new AbortController();
   private open: string[]; // what the learner still has to do; an item never comes back
+  private stalled = 0; // good replies since the last one that did an item
+  private waiting: Waiting = null;
   private unchecked = false; // a good reply that progress() did not look at yet
   private closing = false;
+  private tipsWanted: { place: number; line: Line; text: string; mistake: boolean }[] = []; // every good reply
+  private tipping: AbortController | null = null;
 
   constructor(opening: Opening, partner: Partner, onChange: (state: SessionState) => void = () => {}) {
     this.partner = partner;
@@ -75,7 +82,8 @@ export class Session {
       entries: [{ kind: 'line', line: opening }],
       line: opening,
       error: null,
-      counts: { good: 0, mistakes: 0, skipped: 0 },
+      counts: { good: 0, skipped: 0 },
+      tips: {},
     };
   }
 
@@ -107,6 +115,7 @@ export class Session {
       this.update({ phase: 'ready', entries });
     } else {
       this.unchecked = true;
+      this.tipsWanted.push({ place: entries.length - 1, line, text, mistake: verdict.mistake });
       await this.goOn(verdict.result, entries);
     }
 
@@ -115,6 +124,7 @@ export class Session {
 
   async skip(): Promise<void> {
     if (this.state.phase === 'ready' && !this.closed) {
+      this.waiting = null;
       await this.goOn('skipped', [...this.state.entries, { kind: 'skipped', line: this.state.line }]);
     }
   }
@@ -136,18 +146,45 @@ export class Session {
   }
 
   private get total(): number {
-    const { good, mistakes, skipped } = this.state.counts;
-    return good + mistakes + skipped;
+    const { good, skipped } = this.state.counts;
+    return good + skipped;
   }
 
   private async goOn(result: keyof SessionState['counts'], entries: Entry[]): Promise<void> {
     const counts = { ...this.state.counts, [result]: this.state.counts[result] + 1 };
     this.update({ counts, entries, error: null });
-
     await this.writeNext();
   }
 
+  // The next line goes before the tips: a tip that is still being written stops,
+  // and starts again when the line is there.
   private async writeNext(): Promise<void> {
+    this.tipping?.abort();
+    await this.write();
+    void this.writeTips();
+  }
+
+  private async writeTips(): Promise<void> {
+    const { signal } = (this.tipping = new AbortController());
+    const stop = AbortSignal.any([signal, this.controller.signal]);
+
+    while (this.tipsWanted.length > 0 && !stop.aborted) {
+      const { place, line, text, mistake } = this.tipsWanted[0];
+      const tip = await this.partner.tip(line, text, mistake, stop).catch(() => null); // a tip is an extra, so no error
+
+      if (stop.aborted) {
+        return;
+      }
+
+      this.tipsWanted.shift();
+
+      if (tip) {
+        this.update({ tips: { ...this.state.tips, [place]: tip } });
+      }
+    }
+  }
+
+  private async write(): Promise<void> {
     const { progress, next, close } = this.partner;
     const { signal } = this.controller;
     this.update({ phase: 'writing', error: null });
@@ -157,7 +194,9 @@ export class Session {
 
     try {
       if (this.unchecked && !this.closing) {
-        const { achieved, leaving } = await progress(history, this.open, signal);
+        const { achieved, leaving, waiting } = await progress(history, this.open, signal);
+        this.stalled = achieved.length > 0 ? 0 : this.stalled + 1;
+        this.waiting = waiting;
         this.open = this.open.filter((item) => !achieved.includes(item));
         this.closing = leaving || this.open.length === 0;
         this.unchecked = false;
@@ -166,7 +205,7 @@ export class Session {
       this.closing ||= this.total >= MAX_REPLIES;
 
       if (!this.closing) {
-        this.say({ say: await next(history, this.open, signal), before }, { phase: 'ready' });
+        this.say({ say: await next(history, { open: this.open, stalled: this.stalled, waiting: this.waiting }, signal), before }, { phase: 'ready' });
         return;
       }
     } catch (error) {
@@ -175,7 +214,7 @@ export class Session {
     }
 
     try {
-      this.say({ say: await close(history, signal), before }, { phase: 'finished' });
+      this.say({ say: await close(history, this.waiting, signal), before }, { phase: 'finished' });
     } catch {
       this.update({ phase: 'finished' }); // everything was done; only the goodbye is missing
     }

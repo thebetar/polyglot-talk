@@ -1,12 +1,13 @@
 # Polyglot Talk
 
-Conversation practice in English, Dutch and Polish. Solid, TypeScript, Vite, vitest. No backend. Two local models in Ollama: `nemotron-3.5-decision:8b` judges replies and decides when a conversation is done, `gemma4:e4b` writes the next line. The app needs both. This choice is fixed: no model selection, and every conversation is free. The designs are in `docs/superpowers/specs`.
+Conversation practice in English, Dutch and Polish. Solid, TypeScript, Vite, vitest. No backend. Two local models in Ollama: `nemotron-3.5-decision:8b` judges replies and decides when a conversation is done, `qwen3.5:9b` writes the next line and the tips. The app needs both. This choice is fixed: no model selection, and every conversation is free. The designs are in `docs/superpowers/specs`.
 
 ## Where things are
 - `src/writer/instructions.md`: what every conversation is about, and the rules for the writer. Change conversations here, not in code.
 - `src/ollama.ts`: everything that talks to Ollama, and the two models. Nothing else calls Ollama.
 - `src/judge.ts`: the questions, the thresholds, the verdict and the done check.
-- `src/writer.ts`: reads the instructions, builds the prompts and checks the written line.
+- `src/tip.ts`: the grey tip. The writer corrects a reply, the judge decides if the correction is worth showing.
+- `src/writer.ts`: reads the instructions, builds the prompts and checks the written line. Every request starts with exactly the messages of the one before: change something earlier and the writer reads everything again (10 s).
 - `src/session.ts` and `src/setup.ts`: the logic of a conversation and of the setup screen, without screen code.
 - `src/ui/`: the screens. `src/conversations/` and `src/pictures/`: the openings and the pictures. `test/data/`: the labelled replies for the eval.
 
@@ -16,7 +17,7 @@ Conversation practice in English, Dutch and Polish. Solid, TypeScript, Vite, vit
 - Dutch: "u" with strangers and staff, "je" among peers. One form per conversation.
 - `scene` and the picture `description` are in English, for the models. The description names everything a question or example refers to, and the drawing shows it clearly.
 - `alt` does not give the answers away.
-- `Done when`: exact ("said how they pay" also matched a question about the price), and with the number of its question in `Ask`. Cover "I do not know", or the writer keeps asking.
+- `Done when`: exact ("said how they pay" also matched a question about the price), and with the number of its question in `Topics`. Three or four items. Cover "I do not know", or the writer keeps asking.
 
 ## Checks
 - `npm run check` after every change.

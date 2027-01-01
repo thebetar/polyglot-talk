@@ -3,9 +3,11 @@ import type { TalkProgress, Verdict } from '../src/judge.ts';
 import { MAX_REPLIES, Session } from '../src/session.ts';
 import type { Partner, Said, SessionState } from '../src/session.ts';
 import type { Opening } from '../src/types.ts';
+import type { Direction } from '../src/writer.ts';
 
 const opening: Opening = { say: 'One?', example: 'e' };
-const good: Verdict = { result: 'good' };
+const good: Verdict = { result: 'good', mistake: false };
+const mistake: Verdict = { result: 'good', mistake: true };
 const retry: Verdict = { result: 'retry', reason: 'fit' };
 
 // Answers that the test gives by hand.
@@ -19,12 +21,13 @@ const kinds = (session: Session) => session.state.entries.map((e) => e.kind);
 const lines = (session: Session) => session.state.entries.flatMap((e) => (e.kind === 'line' ? e.line.say : []));
 
 describe('a conversation', () => {
-  const nothing: TalkProgress = { achieved: [], leaving: false };
+  const nothing: TalkProgress = { achieved: [], leaving: false, waiting: null };
 
   // `found` is what the judge finds after each good reply, and then nothing.
   function start({ found = [], onChange, ...change }: Partial<Partner> & { found?: TalkProgress[]; onChange?: (s: SessionState) => void } = {}) {
     const asked: { open: string[]; history: Said[] }[] = [];
     const notes: (string[] | 'close')[] = [];
+    const directions: Omit<Direction, 'open'>[] = [];
     let n = 0;
     const partner: Partner = {
       judge: async () => good,
@@ -33,28 +36,30 @@ describe('a conversation', () => {
         asked.push({ history, open });
         return found.shift() ?? nothing;
       },
-      next: async (_history, open) => {
+      next: async (_history, { open, ...rest }) => {
         notes.push(open);
+        directions.push(rest);
         return `Line ${++n}?`;
       },
       close: async () => {
         notes.push('close');
         return 'Bye!';
       },
+      tip: async () => null,
       ...change,
     };
-    return { session: new Session(opening, partner, onChange), asked, notes };
+    return { session: new Session(opening, partner, onChange), asked, notes, directions };
   }
 
-  it('goes on after a good reply, and counts what had mistakes', async () => {
-    const verdicts: Verdict[] = [good, { result: 'mistakes' }];
-    const { session } = start({ judge: async () => verdicts.shift()!, found: [nothing, { achieved: ['a', 'b'], leaving: false }] });
+  it('goes on after a good reply, also with a mistake in it', async () => {
+    const verdicts: Verdict[] = [good, mistake];
+    const { session } = start({ judge: async () => verdicts.shift()!, found: [nothing, { achieved: ['a', 'b'], leaving: false, waiting: null }] });
     expect(kinds(session)).toEqual(['line']);
     await session.send('a');
     expect(session.state.phase).toBe('ready');
     expect(kinds(session)).toEqual(['line', 'reply', 'line']);
     await session.send('b');
-    expect(session.state).toMatchObject({ phase: 'finished', counts: { good: 1, mistakes: 1, skipped: 0 } });
+    expect(session.state).toMatchObject({ phase: 'finished', counts: { good: 2, skipped: 0 } });
     expect(await session.send('c')).toBeNull();
   });
 
@@ -134,7 +139,7 @@ describe('a conversation', () => {
   });
 
   it('keeps what was done, and asks only about the rest', async () => {
-    const { session, asked, notes } = start({ found: [{ achieved: ['a'], leaving: false }, nothing, { achieved: ['b'], leaving: false }] });
+    const { session, asked, notes } = start({ found: [{ achieved: ['a'], leaving: false, waiting: null }, nothing, { achieved: ['b'], leaving: false, waiting: null }] });
     await session.send('1');
     await session.send('2');
     await session.send('3');
@@ -144,15 +149,114 @@ describe('a conversation', () => {
     expect(lines(session).at(-1)).toBe('Bye!');
   });
 
+  it('tells the writer how long nothing was done, and who waits for an answer', async () => {
+    const waiting: TalkProgress = { achieved: [], leaving: false, waiting: 'question' };
+    const { session, directions } = start({ found: [nothing, waiting, { ...nothing, achieved: ['a'] }, waiting] });
+    for (const text of ['1', 'why', '3', 'why']) {
+      await session.send(text);
+    }
+    await session.skip();
+    expect(directions).toEqual([
+      { stalled: 1, waiting: null },
+      { stalled: 2, waiting: 'question' },
+      { stalled: 0, waiting: null },
+      { stalled: 1, waiting: 'question' },
+      { stalled: 1, waiting: null }, // a skip: no answer is needed any more
+    ]);
+  });
+
+  it('closes with an answer when the last reply was a question', async () => {
+    const close = vi.fn(async () => 'At six. Bye!');
+    const { session } = start({ found: [{ achieved: ['a', 'b'], leaving: false, waiting: 'question' }], close });
+    await session.send('By card. When do you close?');
+    expect(close).toHaveBeenCalledWith(expect.anything(), 'question', expect.anything());
+    expect(session.state.phase).toBe('finished');
+  });
+
+  describe('a tip', () => {
+    const wrong = { judge: async () => mistake };
+
+    it('comes after the next line, and lands under its own reply', async () => {
+      const { waiting, ask } = byHand<string | null>();
+      const { session } = start({ ...wrong, tip: (_line, _reply, _mistake, signal) => ask(signal) });
+      await session.send('I has a dog');
+      expect(session.state).toMatchObject({ phase: 'ready', tips: {} });
+      expect(lines(session)).toEqual(['One?', 'Line 1?']);
+      waiting[0].resolve('I have a dog');
+      await vi.waitFor(() => expect(session.state.tips).toEqual({ 1: 'I have a dog' }));
+    });
+
+    it('is looked for after every good reply, and never after a rejected one', async () => {
+      const tip = vi.fn(async (_line: unknown, _reply: string, _mistake: boolean) => null);
+      const verdicts = [good, retry, mistake];
+      const { session } = start({ judge: async () => verdicts.shift()!, tip });
+      await session.send('1');
+      await session.send('2');
+      await session.send('3');
+      await session.skip();
+      expect(tip.mock.calls.map(([, reply, sure]) => [reply, sure])).toEqual([['1', false], ['3', true]]);
+    });
+
+    it('makes way for the next line, and still comes, also after the end', async () => {
+      const { waiting, ask } = byHand<string | null>();
+      const tipped: string[] = [];
+      const { session } = start({
+        ...wrong,
+        found: [nothing, { achieved: ['a', 'b'], leaving: false, waiting: null }],
+        tip: (_line, reply, _mistake, signal) => {
+          tipped.push(reply);
+          return ask(signal);
+        },
+      });
+      await session.send('first');
+      await session.send('second');
+      expect(waiting[0].signal.aborted).toBe(true);
+      expect(session.state.phase).toBe('finished');
+      waiting[0].resolve('Too late');
+      waiting[1].resolve('First!');
+      await vi.waitFor(() => expect(waiting).toHaveLength(3));
+      waiting[2].resolve('Second!');
+      await vi.waitFor(() => expect(session.state.tips).toEqual({ 1: 'First!', 3: 'Second!' }));
+      expect(tipped).toEqual(['first', 'first', 'second']);
+    });
+
+    it.each(['nothing', 'an error'])('that gives %s changes nothing', async (what) => {
+      const tip = vi.fn(async () => {
+        if (what === 'an error') {
+          throw new Error('broken');
+        }
+        return null;
+      });
+      const { session } = start({ ...wrong, tip });
+      await session.send('1');
+      await session.send('2');
+      expect(tip).toHaveBeenCalledTimes(2);
+      expect(session.state).toMatchObject({ phase: 'ready', error: null, tips: {}, counts: { good: 2 } });
+    });
+
+    it('stops when the learner leaves', async () => {
+      const { waiting, ask } = byHand<string | null>();
+      const onChange = vi.fn();
+      const { session } = start({ ...wrong, tip: (_line, _reply, _mistake, signal) => ask(signal), onChange });
+      await session.send('1');
+      session.close();
+      expect(waiting[0].signal.aborted).toBe(true);
+      onChange.mockClear();
+      waiting[0].resolve('Late');
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
   it('ends when the learner says goodbye', async () => {
-    const { session, notes } = start({ found: [{ achieved: [], leaving: true }] });
+    const { session, notes } = start({ found: [{ achieved: [], leaving: true, waiting: null }] });
     await session.send('Sorry, I have to go. Bye!');
     expect(notes).toEqual(['close']);
     expect(session.state.phase).toBe('finished');
   });
 
   it('never ends, or goes on, after a rejected reply', async () => {
-    const { session, asked } = start({ judge: async () => retry, found: [{ achieved: ['a', 'b'], leaving: true }] });
+    const { session, asked } = start({ judge: async () => retry, found: [{ achieved: ['a', 'b'], leaving: true, waiting: null }] });
     await session.send('nonsense');
     expect(asked).toEqual([]);
     expect(session.state.phase).toBe('ready');
@@ -248,7 +352,7 @@ describe('a conversation', () => {
     });
 
     it('asks the judge again what is done when that is what failed', async () => {
-      const answers: (TalkProgress | Error)[] = [broken, { achieved: ['a', 'b'], leaving: false }];
+      const answers: (TalkProgress | Error)[] = [broken, { achieved: ['a', 'b'], leaving: false, waiting: null }];
       const { session } = start({
         progress: async () => {
           const answer = answers.shift()!;
@@ -267,7 +371,7 @@ describe('a conversation', () => {
 
   it('finishes without a last line when only that one fails', async () => {
     const { session } = start({
-      found: [{ achieved: ['a', 'b'], leaving: false }],
+      found: [{ achieved: ['a', 'b'], leaving: false, waiting: null }],
       close: async () => {
         throw new Error('no line');
       },

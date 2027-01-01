@@ -1,5 +1,6 @@
 import { createSignal, Match, onMount, Switch } from 'solid-js';
 import { loadProgress, saveProgress } from '../progress.ts';
+import { loadWriter } from '../ollama.ts';
 import type { Progress } from '../progress.ts';
 import { inspect, isReady } from '../setup.ts';
 import type { Conversation } from '../types.ts';
@@ -21,9 +22,13 @@ export function App() {
     window.scrollTo(0, 0);
   };
 
-  onMount(async () => {
-    show({ name: isReady(await inspect()) ? 'menu' : 'setup' });
-  });
+  // Only a head start, so an error can wait: the conversation shows it.
+  const showMenu = () => {
+    loadWriter().catch(() => {});
+    show({ name: 'menu' });
+  };
+
+  onMount(async () => (isReady(await inspect()) ? showMenu() : show({ name: 'setup' })));
 
   const dialogue = () => {
     const current = screen();
@@ -33,7 +38,7 @@ export function App() {
   return (
     <Switch>
       <Match when={screen().name === 'setup'}>
-        <SetupScreen onReady={() => show({ name: 'menu' })} />
+        <SetupScreen onReady={showMenu} />
       </Match>
       <Match when={screen().name === 'menu'}>
         <Menu
@@ -53,7 +58,7 @@ export function App() {
             conversation={conversation}
             onFinish={() => change({ done: [...new Set([...progress().done, conversation.id])] })}
             onAgain={() => show({ name: 'dialogue', conversation })}
-            onLeave={() => show({ name: 'menu' })}
+            onLeave={showMenu}
             onSetup={() => show({ name: 'setup' })}
           />
         )}

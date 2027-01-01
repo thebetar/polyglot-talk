@@ -6,8 +6,8 @@ export const DEFAULT_BASE_URL = 'http://127.0.0.1:11434';
 // The two models; the app needs both. The judge decides if a reply works and if a
 // conversation is done. The writer writes the next line.
 export const JUDGE = { name: 'nemotron-3.5-decision:8b', size: '8.9 GB' } as const;
-export const WRITER = { name: 'gemma4:e4b', size: '9.6 GB' } as const;
-export const BOTH_SIZE = '18.5 GB';
+export const WRITER = { name: 'qwen3.5:9b', size: '6.6 GB' } as const;
+export const BOTH_SIZE = '15.5 GB';
 
 export const MIN_VERSION = '0.40.4'; // the first Ollama with decision models
 
@@ -153,8 +153,17 @@ export interface Message {
   content: string;
 }
 
-// Asks the writer. It runs on the processor (num_gpu 0), so that the judge can
-// stay on a small graphics card.
+// The writer runs on the processor (num_gpu 0), so that the judge can stay on a
+// small graphics card. Ollama loads it again when these two change.
+const WRITER_PLACE = { num_ctx: 4096, num_gpu: 0 };
+
+// Loads the writer without writing, which can take long. Without it the first
+// conversation would wait.
+export async function loadWriter(options: AskOptions = {}): Promise<void> {
+  await sendJson('/api/chat', { model: WRITER.name, keep_alive: KEEP_ALIVE, stream: false, messages: [], options: WRITER_PLACE }, WRITER.name, TIMEOUT_MS, options);
+}
+
+// Asks the writer.
 export async function chat(messages: Message[], options: AskOptions & { maxTokens?: number; temperature?: number } = {}): Promise<string> {
   const body = {
     model: WRITER.name,
@@ -162,7 +171,9 @@ export async function chat(messages: Message[], options: AskOptions & { maxToken
     stream: false,
     think: false,
     messages,
-    options: { temperature: options.temperature ?? 0.3, num_predict: options.maxTokens ?? 80, num_ctx: 4096, num_gpu: 0 },
+    // The model's own presence penalty (1.5) makes it avoid words it has used, and
+    // so invent wrong endings.
+    options: { temperature: options.temperature ?? 0.3, presence_penalty: 0, num_predict: options.maxTokens ?? 80, ...WRITER_PLACE },
   };
   const { message } = await sendJson<{ message?: { content?: string } }>('/api/chat', body, WRITER.name, TIMEOUT_MS, options);
   return message?.content ?? '';
