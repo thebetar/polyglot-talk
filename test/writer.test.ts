@@ -28,6 +28,9 @@ function fakeModel(...lines: (string | number)[]) {
 
 const writer = (conversation: Conversation, fetch: typeof globalThis.fetch) => new Writer(conversation, instructions, { fetch });
 
+// About 900 tokens. Polish takes more tokens for the same text.
+const MAX_CHARS = { en: 3600, nl: 3400, pl: 3400 };
+
 describe('the instructions file', () => {
   it.each(CONVERSATIONS.map((c) => [c.id, c] as const))('has a complete brief for %s', (id, c) => {
     const brief = INSTRUCTIONS.briefs.get(id);
@@ -54,12 +57,34 @@ describe('the instructions file', () => {
     }
   });
 
+  it('has phrases that the check of a written line accepts, 6 to 10 per conversation', () => {
+    for (const { id, language } of CONVERSATIONS) {
+      const { text } = INSTRUCTIONS.briefs.get(id)!;
+      const phrases = text.match(/^Phrases: (.*)$/m)![1].split('|').map((phrase) => phrase.replace(/\([^)]*\)\s*$/, '').trim());
+      const bad = phrases.filter((phrase) => lineProblem(phrase, { language, earlier: [], close: false, formal: /^You: .*\bFormal\b/m.test(text) }));
+      expect(bad, id).toEqual([]);
+      expect(phrases.length, id).toBeGreaterThanOrEqual(6);
+      expect(phrases.length, id).toBeLessThanOrEqual(10);
+      expect(new Set(phrases).size, id).toBe(phrases.length);
+    }
+  });
+
+  // A longer one takes longer to read, and leaves less room for the talk.
+  it('stays short: what the writer gets for one conversation', async () => {
+    for (const conversation of CONVERSATIONS) {
+      const { asked, fetch } = fakeModel('');
+      await new Writer(conversation, INSTRUCTIONS, { fetch }).warmUp().catch(() => {});
+      expect(asked[0].messages[0].content.length, conversation.id).toBeLessThan(MAX_CHARS[conversation.language]);
+    }
+  });
+
   it('says what is missing when it is broken', () => {
     expect(() => parseInstructions('## Rules\n\nx')).toThrow(/no part "Picture"/);
-    const brief = (items: string) => `## Conversation: en-x\n\nTopics: What? | Where? (only for bread)\nGoodbye: Bye!\nDone when: ${items}`;
+    const brief = (items: string) => `## Conversation: en-x\n\nTopics: What? | Where? (only for bread)\nPhrases: Sure.\nGoodbye: Bye!\nDone when: ${items}`;
     expect(() => parseInstructions(brief('ordered something'))).toThrow(/en-x: "ordered something" needs the number/);
     expect(() => parseInstructions(brief('ordered something (3)'))).toThrow(/needs the number/);
     expect(() => parseInstructions(brief('ordered something (1)').replace('Goodbye: Bye!\n', ''))).toThrow(/en-x: there is no "Goodbye"/);
+    expect(() => parseInstructions(brief('ordered something (1)').replace('Phrases: Sure.\n', ''))).toThrow(/en-x: there are no "Phrases"/);
     expect(() => parseInstructions(brief('ordered something (1)').replace('Bye!', ''))).toThrow(/there is no "Goodbye"/);
   });
 
@@ -90,7 +115,7 @@ describe('Writer', () => {
         content: `Poproszę kawę.\n\n(First respond to what was just said. Still open in this talk, for when it fits: ${WHERE}; ${PAY}. They have already ${ORDER}: do not ask that.)`,
       },
     ]);
-    expect({ model, think, ...options }).toEqual({ model: 'qwen3.5:9b', think: false, temperature: 0.1, presence_penalty: 0, num_predict: 80, num_ctx: 4096, num_gpu: 0 });
+    expect({ model, think, ...options }).toEqual({ model: 'gemma4:12b', think: false, temperature: 0.3, num_predict: 80, num_ctx: 4096, num_gpu: 0 });
   });
 
   it.each([
@@ -117,7 +142,7 @@ describe('Writer', () => {
     const { asked, fetch } = fakeModel('ok', 'A tea! Milk?', 'Anything else?', '', 'Here or to go?', 'Bye!');
     const talker = writer(cafe, fetch);
     const talk = said('Co podać?');
-    await talker.warmUp(talk[0].text);
+    await talker.warmUp();
     const turn = async (direction: Parameters<Writer['next']>[1]) => talk.push({ who: 'they', text: await talker.next(talk, direction) });
     talk.push({ who: 'learner', text: 'Herbatę.' });
     await turn(toDo(ORDER, WHERE));
@@ -170,6 +195,11 @@ describe('Writer', () => {
     expect(asked).toHaveLength(2);
   });
 
+  it('still says goodbye when the answer cannot be written', async () => {
+    const { fetch } = fakeModel('O szóstej. Coś jeszcze?', 500);
+    expect(await writer(cafe, fetch).close(history, 'question')).toBe('Dziękuję, miłego dnia!');
+  });
+
   it('says the goodbye itself when nobody waits for an answer', async () => {
     const { asked, fetch } = fakeModel();
     expect(await writer(cafe, fetch).close(history, null)).toBe('Dziękuję, miłego dnia!');
@@ -203,7 +233,7 @@ describe('Writer', () => {
     const talk = said('Mała czy duża?', 'Ile to kosztuje?', 'Dwanaście złotych. Kartą?', 'A co jest słodkiego?');
     const { asked, fetch } = fakeModel('Mała czy duża?', 'Mała czy duża?');
     expect(await writer(cafe, fetch).next(talk, toDo('x'))).toBe('Mała czy duża?');
-    expect(asked.map(({ options }) => options.temperature)).toEqual([0.1, 0.3]);
+    expect(asked.map(({ options }) => options.temperature)).toEqual([0.3, 0.7]);
   });
 
   it('stops when the learner leaves, without another try', async () => {
@@ -236,7 +266,9 @@ describe('lineProblem', () => {
   it.each([
     ['', 'hard'],
     ['co podać', 'hard'],
-    ['Raz. Dwa. Trzy. Cztery?', 'hard'],
+    ['Raz. Dwa. Trzy. Cztery?', 'soft'],
+    ['Raz. Dwa. Trzy. Cztery. Pięć. Sześć.', 'hard'],
+    ['Thank you, Mr. Robin. Let me have a look. One big bed or two small beds?', null],
     ['**Jasne!** Co podać dziś?', 'hard'],
     ['Barista: Jasne. Kartą?', 'hard'],
     ['Jasne. Kartą? (First respond)', 'hard'],

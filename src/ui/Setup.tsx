@@ -117,7 +117,7 @@ export function SetupScreen(props: Props) {
 
         <Step title="The writer is installed" state={modelStep(WRITER.name)}>
           <p class="about">
-            {WRITER.name} writes the other person's lines, so that they react to what you say. It needs about 7 GB of free memory.
+            {WRITER.name} writes the other person's lines, so that they react to what you say. It needs 10 to 15 GB of free memory.
           </p>
           {Download(WRITER)}
         </Step>

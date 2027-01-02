@@ -1,18 +1,19 @@
 # Polyglot Talk
 
-Conversation practice in English, Dutch and Polish. Solid, TypeScript, Vite, vitest. No backend. Two local models in Ollama: `nemotron-3.5-decision:8b` judges replies and decides when a conversation is done, `qwen3.5:9b` writes the next line and the tips. The app needs both. This choice is fixed: no model selection, and every conversation is free. The designs are in `docs/superpowers/specs`.
+Conversation practice in English, Dutch and Polish. Solid, TypeScript, Vite, vitest. No backend. Two local models in Ollama: `nemotron-3.5-decision:8b` judges replies and decides when a conversation is done, `gemma4:12b` writes the next line and the tips. The app needs both. This choice is fixed: no model selection, and every conversation is free. The designs are in `docs/superpowers/specs`.
 
 ## Where things are
 - `src/writer/instructions.md`: what every conversation is about, and the rules for the writer. Change conversations here, not in code.
 - `src/ollama.ts`: everything that talks to Ollama, and the two models. Nothing else calls Ollama.
 - `src/judge.ts`: the questions, the thresholds, the verdict and the done check.
 - `src/tip.ts`: the grey tip. The writer corrects a reply, the judge decides if the correction is worth showing.
-- `src/writer.ts`: reads the instructions, builds the prompts and checks the written line. Every request starts with exactly the messages of the one before: change something earlier and the writer reads everything again (10 s).
+- `src/writer.ts`: reads the instructions, builds the prompts and checks the written line. Every request starts with exactly the messages of the one before: change something earlier and the writer reads everything again (15 s).
 - `src/session.ts` and `src/setup.ts`: the logic of a conversation and of the setup screen, without screen code.
 - `src/ui/`: the screens. `src/conversations/` and `src/pictures/`: the openings and the pictures. `test/data/`: the labelled replies for the eval.
 
 ## Content rules
 - Natural lines at A1 to A2, as a native speaker says them. Not translated English. Check every Polish ending and all diacritics.
+- `Topics` and `Phrases` go to the learner almost word for word. 6 to 10 phrases: reactions, a price, an amount, a reason, sorry. Would this person say exactly this? A total needs its case in ( ), or the writer names amounts nobody said. For pictures: reactions only.
 - Polish lines to the learner never assume their gender: no "pan/pani", no "robiłeś/robiłaś".
 - Dutch: "u" with strangers and staff, "je" among peers. One form per conversation.
 - `scene` and the picture `description` are in English, for the models. The description names everything a question or example refers to, and the drawing shows it clearly.

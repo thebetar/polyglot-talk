@@ -71,6 +71,10 @@ export function parseInstructions(markdown: string): Instructions {
         throw new Error(`instructions.md, ${id}: there is no "Goodbye".`);
       }
 
+      if (!/^Phrases: *\S/m.test(text)) {
+        throw new Error(`instructions.md, ${id}: there are no "Phrases".`);
+      }
+
       briefs.set(id, { goodbye, text: text.replace(/^(?:Goodbye|Done when):.*$/gm, '').trim(), doneWhen: [...questions.keys()], questions });
     }
   }
@@ -91,15 +95,15 @@ export const simplify = (text: string) =>
     .trim();
 
 // What is wrong with a written line. "hard": never show it. "soft": better to
-// ask for another one. It was said earlier in the talk, it asks two questions, or in Polish it speaks to
-// the learner in a wrong way: as a man or a woman, as "he or she" ("Czy chce...?"),
-// or as "ty" or "wy" in a formal talk.
+// ask for another one. It was said earlier in the talk, it is long, it asks two
+// questions, or in Polish it speaks to the learner in a wrong way: as a man or a
+// woman, as "he or she" ("Czy chce...?"), or as "ty" or "wy" in a formal talk.
 export function lineProblem(line: string, { language, earlier, close, formal = false }: { language: Language; earlier: string[]; close: boolean; formal?: boolean }): 'hard' | 'soft' | null {
-  const sentences = line.split(/[.!?…]+(?:\s|$)/u).filter((s) => s.trim()).length;
+  const sentences = line.split(/(?<!\b(?:Mrs?|Ms|Dr))[.!?…]+(?:\s|$)/u).filter((s) => s.trim()).length;
   const said = earlier.map(simplify);
-  const markup = /[*_#`<>{}[\]]|\((?:First|They|Respond)|^\p{L}+:\s/u;
+  const markup = /[*_#`<>{}[\]]|[(|]|^\p{L}+:\s/u;
 
-  if (!simplify(line) || sentences > 3 || markup.test(line) || said.at(-1) === simplify(line) || (close && line.includes('?'))) {
+  if (!simplify(line) || sentences > 5 || markup.test(line) || said.at(-1) === simplify(line) || (close && line.includes('?'))) {
     return 'hard';
   }
 
@@ -108,7 +112,7 @@ export function lineProblem(line: string, { language, earlier, close, formal = f
   const asTy = /(?<!\p{L})(?!nasz(?!\p{L})|wasz(?!\p{L}))(?:\p{L}+[aeiy]sz|(?!życie)\p{L}+[aiy]cie|(?:chce|bierze|pije|je)cie|cię|ciebie|tobie|ci|tw[oó]\p{L}+)(?!\p{L})/iu;
   const wrongPolish = language === 'pl' && (gendered.test(line) || heOrShe.test(line) || (formal && asTy.test(line)));
   const twoQuestions = line.split('?').length > 2;
-  return said.includes(simplify(line)) || twoQuestions || wrongPolish ? 'soft' : null;
+  return said.includes(simplify(line)) || sentences > 3 || twoQuestions || wrongPolish ? 'soft' : null;
 }
 
 const clean = (text: string) =>
@@ -160,7 +164,7 @@ function directionNote({ open, stalled, waiting }: Direction, questions: Brief['
 
   if (stalled >= STALLED_AFTER) {
     const question = open.map((item) => questions.get(item) ?? '').find((q) => !sameQuestion(q, questionIn(before))) ?? '';
-    return `(${RESPOND} Then lead back with this question, in words that fit: "${question}")`;
+    return `(${RESPOND} Then lead back with this question, word for word if it fits: "${question}")`;
   }
 
   const settled = [...questions.keys()].filter((item) => !open.includes(item));
@@ -201,9 +205,10 @@ export class Writer {
   }
 
   // Loads the model and lets it read the instructions, which takes long. The first
-  // real line then comes quickly.
-  async warmUp(opening: string): Promise<void> {
-    await chat([...this.start(), { role: 'assistant', content: opening }], { ...this.options, maxTokens: 1 });
+  // real line then comes quickly. It stops before the opening line: the model goes
+  // on with a last line of its own, and could then not go back to it.
+  async warmUp(): Promise<void> {
+    await chat(this.start(), { ...this.options, maxTokens: 1 });
   }
 
   next(history: Said[], direction: Direction): Promise<string> {
@@ -220,7 +225,12 @@ export class Writer {
       return this.goodbye;
     }
 
-    return this.write(history, `(${ANSWER[waiting]} Then say exactly this, and nothing more: "${this.goodbye}")`, true);
+    try {
+      return await this.write(history, `(${ANSWER[waiting]} Then say exactly this, and nothing more: "${this.goodbye}")`, true);
+    } catch {
+      this.options.signal?.throwIfAborted();
+      return this.goodbye; // better than a talk that just stops
+    }
   }
 
   private start(): Message[] {
@@ -231,8 +241,8 @@ export class Writer {
   }
 
   // Every request begins with exactly what the last one had, also with its notes.
-  // The model then reads only what is new. It cannot go back to any other point:
-  // one change earlier on, and it reads everything again, which takes ten seconds.
+  // The model then reads only what is new, in about 3 seconds. It cannot go back to
+  // any other point: without the old notes it read everything again, 15 seconds.
   private messages(history: Said[], note: string): Message[] {
     this.notes.set(history.length - 1, note);
     const messages = this.start();
@@ -255,15 +265,14 @@ export class Writer {
     return messages;
   }
 
-  // Two tries, the second with more variation. Polish stays close to what is most
-  // likely, or the model makes up words. Its second try hears what was wrong.
+  // Two tries, the second with more variation. In Polish it hears what was wrong.
   // A "soft" problem is still better than no line at all.
   private async write(history: Said[], note: string, close: boolean, tidy = (line: string) => line): Promise<string> {
     const earlier = history.filter((h) => h.who === 'they').map((h) => h.text);
     let problem: unknown;
     let usable: string | null = null;
     const messages = this.messages(history, note);
-    const temperatures = this.language === 'pl' ? [0.1, 0.3] : [0.3, 0.7];
+    const temperatures = [0.3, 0.7];
 
     for (let attempt = 0; attempt < temperatures.length; attempt++) {
       try {

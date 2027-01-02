@@ -47,7 +47,7 @@ async function play(conversation: Conversation) {
   });
 
   console.log(`\n### ${id}\nThey:    ${session.state.line.say}`);
-  await writer.warmUp(session.state.line.say);
+  await writer.warmUp();
   const replies = args.replies?.split('|');
   let rejected = 0;
 

@@ -5,7 +5,7 @@
   "description": "Have dinner with a Polish family",
   "scene": "Dinner at the home of a Polish family. Aunt Basia, the host, talks to the learner, who is a guest.",
   "opening": {
-    "say": "Cześć, wejdź, proszę! Jak minęła podróż?",
+    "say": "Cześć, wchodź, proszę! Jak minęła podróż?",
     "translation": "Hi, please come in! How was your journey?",
     "example": "Dobrze, dziękuję. Pociąg był punktualny."
   }

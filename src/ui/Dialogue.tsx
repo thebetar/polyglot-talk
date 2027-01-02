@@ -66,7 +66,7 @@ export function Dialogue(props: Props) {
     setWarming(true);
     // Only a head start: when the writer fails, the first line says so.
     writer
-      .warmUp(session.state.line.say)
+      .warmUp()
       .catch(() => {})
       .finally(() => setWriterReady(true));
 

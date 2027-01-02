@@ -5,8 +5,8 @@
   "description": "Celebrate a birthday the Dutch way",
   "scene": "The birthday party of Kees, at his home. Kees talks to the learner, who is a guest and has just arrived.",
   "opening": {
-    "say": "Hoi, kom binnen! Wat leuk dat je er bent op mijn verjaardag.",
-    "translation": "Hi, come in! How nice that you are here on my birthday.",
+    "say": "Hoi, kom binnen! Wat leuk dat je er bent!",
+    "translation": "Hi, come in! How nice that you're here!",
     "example": "Gefeliciteerd met je verjaardag, Kees!"
   }
 }
