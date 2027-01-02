@@ -49,7 +49,7 @@ For example, in the café, after "Good morning! What can I get you?":
 | The moon is made of glass. | 0.00 | 0.17 | 0.05 | English | I don't see how that answers it. Try it another way? |
 | Een koffie, alstublieft. | 1.00 | 0.00 | 1.00 | Dutch | I think that is another language. Can you say it in English? |
 
-**Can it be better?** After the next line is there, the writer looks for mistakes in your reply. The judge then compares the two: does this repair a real mistake, does it still mean the same, and is no mistake left? Only then you see it in grey under your reply, as "Better: ...". It is a tip: the reply still counts as good.
+**Can it be better?** After the next line is there, the writer looks for mistakes in your reply. The judge then compares the two: does this repair a real mistake, does it still mean the same, and is no mistake left? Only then you see it in grey under your reply, as "Better: ...". It is a tip: the reply still counts as good. Short answers such as "Vier graag" are fine, so a suggestion that only makes a whole sentence of one is not shown.
 
 **Is the conversation done?** Every conversation has a short list, such as "ordered something" and "said if they stay here or take it away". After each good reply the judge checks what you have done, and whether you asked something or did not understand. The writer always responds to that first. What is still open is only a direction. If a line only repeats the last question, the app removes that question; if a line breaks the rules, the writer gets a second try. When the list is done, or when you say goodbye, the other person says a fixed goodbye. If you still wait for an answer, the writer gives that first.
 
@@ -61,17 +61,17 @@ Measured on 1 and 2 January 2027 with the code of `npm run eval` and Ollama 0.40
 
 | Test | English | Dutch | Polish |
 | --- | --- | --- | --- |
-| Labelled replies: good, wrong, small talk, another language, names, questions back | 139/140 | 157/160 | 145/148 |
+| Labelled replies: good, wrong, small talk, another language, names, questions back | 156/157 | 177/180 | 163/166 |
 | Good example replies are accepted | 61/61 | 64/64 | 63/63 |
 | Clearly wrong replies are refused | 19/20 | 20/20 | 18/20 |
 | Is the conversation done? | 12/12 | 18/19 | 16/16 |
-| Mistakes that got a tip | 21/21 | 19/21 | 18/21 |
-| ...and the tip was fully right | 21/21 | 19/21 | 17/21 |
-| Correct sentences that got a tip | 0/21 | 0/21 | 0/21 |
+| Mistakes that got a tip | 25/26 | 24/26 | 23/26 |
+| ...and the tip was fully right | 25/26 | 23/26 | 22/26 |
+| Correct sentences that got a tip | 0/33 | 0/36 | 0/34 |
 
 Read these numbers with care. The tests are small, and they were written by the AI assistant that also wrote the questions for the judge. The wording was tuned on many of the same replies, so expect more mistakes with real learners.
 
-Most misses are wrong replies that pass, such as only "Yes." to "What can I get you?". That is a choice: a good reply that is refused is worse for a learner. In test conversations, a few correct replies did get a needless tip, such as "Ik wil graag vier." for "Vier graag".
+Most misses are wrong replies that pass, such as only "Yes." to "What can I get you?". That is a choice: a good reply that is refused is worse for a learner. In test conversations, a few correct replies did get a needless tip.
 
 The lines of the writer are not scored. They were only read through.
 

@@ -52,6 +52,27 @@ describe('a suggestion', () => {
     expect(await fakeModels(['Ik werken daar.', GOOD], ['Ik werk daar.', GOOD]).tip('ik werken daar', true)).toBe('Ik werk daar.');
   });
 
+  it.each([
+    ['Vier graag', 'Ik wil er vier graag'],
+    ['Vier graag', 'Ik wil graag vier.'],
+    ['Die blauwe graag', 'Ik wil graag die blauwe.'],
+  ])('is not shown when it only makes a whole sentence of a short answer: %j', async (reply, text) => {
+    for (const mistake of [false, true]) {
+      const { counts, tip } = fakeModels([text, GOOD]);
+      expect(await tip(reply, mistake)).toBeNull();
+      expect(counts()).toEqual({ written: 1, judged: 0 });
+    }
+  });
+
+  it.each([
+    ['Ik fiets huren', 'Ik wil een fiets huren'],
+    ['Twee brood graag', 'Ik wil graag twee broden'], // also repairs a word
+    ['Woon in Utrecht', 'Ik woon in Utrecht'], // had a verb, but no "ik"
+    ['Morgen ik ga naar het strand', 'Morgen ga ik naar het strand'],
+  ])('is shown when words were really missing or wrong: %j', async (reply, text) => {
+    expect(await fakeModels([text, GOOD]).tip(reply, true)).toBe(text);
+  });
+
   it('is not looked for when there is only one word', async () => {
     const { counts, tip } = fakeModels();
     expect(await tip('Pinnen!')).toBeNull();
